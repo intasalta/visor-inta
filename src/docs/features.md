@@ -1,0 +1,29 @@
+### 1. Gestión de Capas y Catálogo
+- **Catálogo temático dual:** Organización del menú de capas en pestañas separadas para coberturas temáticas nacionales (**Capas**) e información generada por estaciones experimentales y centros regionales (**Nodos Regionales**).
+- **Capas activas y orden de superposición:** Panel interactivo con reordenamiento dinámico mediante arrastrar y soltar (Drag & Drop), compatibilidad con capas del catálogo, servicios WMS externos y archivos cargados (KML, GeoJSON, Shapefile, GeoTIFF), ajuste persistente de opacidad, ocultamiento temporal, centrado automático y contador en tiempo real.
+- **Leyendas flotantes:** Ventana independiente para visualizar simbología y referencias completas de cada capa activa.
+- **Mapas base:** Selector de cartografía oficial, satelital e híbrida (Argenmap, IGN, Google Satellite/Hybrid, OpenStreetMap, Esri).
+- **Buscador de capas y localidades:** Filtro rápido por texto dentro del panel de capas y buscador superior de localidades con listado desplegable ordenado.
+
+### 2. Consulta y Búsqueda de Información
+- **Identificación en mapa:** Consulta de atributos mediante clic directo o utilizando una geometría dibujada como filtro espacial (compatible con capas WMS/WFS, recortes y archivos locales).
+- **Búsqueda avanzada por atributos:** Constructor de filtros lógicos múltiples (`AND` / `OR`), búsqueda en *"Todos los campos"*, filtros espaciales (capa completa, vista actual o recuadro dibujado), resaltado en el mapa con auto-zoom y descarga directa en KML o GeoJSON.
+
+### 3. Herramientas de Dibujo, Medición y Geoprocesos
+- **Dibujo y edición:** Creación de puntos, líneas, polígonos, rectángulos, círculos y etiquetas de texto editables, personalización de estilos y descarga de geometrías en GeoJSON.
+- **Medición y grilla:** Cálculo interactivo de distancias y superficies, más visualización de grilla de coordenadas.
+- **Geoprocesos en línea:** Generación de **Curvas de Nivel**, **Cota**, **Área de influencia (Buffer)**, **Perfil de Elevación** y **Recorte espacial (Clip)** de capas vectoriales y ráster WCS.
+- **Paquete para Campo (QField / QGIS):** Exportación de proyectos comprimidos (`.zip`) listos para uso offline en campo, con recorte espacial automático (hasta 25.000 ha), rutas relativas, estilos QML preconfigurados e inclusión de mapa base satelital.
+
+### 4. Interoperabilidad (Carga de Datos Externos)
+- **Servicios web estándar:** Conexión directa a capas externas mediante URL (WMS y WMTS).
+- **Archivos locales:** Importación y visualización directa de datos en formatos KML, GeoJSON, GPX, Shapefile comprimido (`.zip`), WKT (`.txt` / `.wkt`), TopoJSON (`.json`) y GeoTIFF.
+
+### 5. Navegación, Ubicación y Salida Gráfica
+- **Localizador por coordenadas (GMS / Decimal):** Posicionamiento exacto ingresando coordenadas en Grados, Minutos y Segundos o Grados Decimales, más copiado de coordenadas desde el cursor.
+- **Control de vista y geolocalización:** Herramientas de zoom por recuadro (`+` y `-`), vista en pantalla completa y ubicación GPS del usuario.
+- **Impresión y exportación a PDF:** Generación de mapas cartográficos en PDF con vista previa en tiempo real, título y subtítulo configurables, orientación vertical/horizontal sin franjas blancas, formatos de hoja (A4, A3, Carta, Oficio), escala gráfica, norte, marco y bloque de referencias dinámicas en 1 o 2 columnas balanceadas (incluyendo leyendas WMS y simbología KML/vectorial).
+- **Captura rápida y enlace compartible:** Exportación inmediata en imagen PNG y generación dinámica de URL conservando vista, zoom y capas activas.
+
+### 6. Accesibilidad y Soporte
+- **Interfaz adaptable y ayuda:** Panel de opciones de accesibilidad visual y guía interactiva de uso integrada.
