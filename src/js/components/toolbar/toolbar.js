@@ -136,6 +136,7 @@ class ToolbarVisibilityToggler {
       "#screenShoter",
       "#pdfPrinter",
       "#consultData",
+      ".leaflet-control-locate",
       "#loadLayersButton",
     ];
 

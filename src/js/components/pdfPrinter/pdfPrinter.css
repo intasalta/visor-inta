@@ -1,11 +1,14 @@
 #iconPDF {
-  font-size: 16px;
-  line-height: inherit;
+  font-size: 14px;
+  line-height: 1;
 }
 .iconPDF-container {
-  font-size: 16px;
-  line-height: inherit;
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* =========================================================

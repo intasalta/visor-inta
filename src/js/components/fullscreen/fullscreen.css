@@ -2,9 +2,12 @@
   cursor: pointer;
 }
 #iconFS-container {
-  font-size: 18px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #iconFS {
-  font-size: 18px;
-  line-height: inherit;
+  font-size: 15px;
+  line-height: 1;
 }
