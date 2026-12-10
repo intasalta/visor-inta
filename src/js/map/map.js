@@ -337,7 +337,7 @@ $("body").on("pluginLoad", function (event, plugin) {
             screenShoterBtn.classList.remove(
               "leaflet-control-simpleMapScreenshoter-btn",
             );
-            screenShoterBtn.style.fontSize = "16px";
+            screenShoterBtn.style.fontSize = "14px";
             screenShoterBtn.innerHTML = '<i class="fas fa-camera"></i>';
 
             gestorMenu.plugins["screenShoter"].setStatus("visible");
@@ -476,7 +476,7 @@ $("body").on("pluginLoad", function (event, plugin) {
             })
             .addTo(mapa);
           const locateIcon = document.querySelector(".leaflet-control-locate a");
-          locateIcon.style.fontSize = "18px";
+          locateIcon.style.fontSize = "14px";
           gestorMenu.plugins["locate"].setStatus("visible");
           break;
         case "graticula":
