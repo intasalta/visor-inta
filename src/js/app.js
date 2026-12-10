@@ -673,7 +673,7 @@ async function loadTemplate(data, isDefaultTemplate) {
     //Load dynamic mapa.js
     app.template_id = template;
     if (!app.dependencies.map) {
-      $.getScript(`src/js/map/map.js`, (res) => { });
+      $.getScript(`src/js/map/map.js?v=20261210a`, (res) => { });
       app.dependencies.map = true;
     }
 
