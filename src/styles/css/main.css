@@ -296,13 +296,65 @@ nav .container-fluid {
   background-color: var(--main-bg-color, white) !important;
 }
 
-.leaflet-top.leaflet-left .leaflet-control {
-  clear: none;
+div.leaflet-top.leaflet-left {
+  right: 48px;
+  left: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0 0 10px;
+  max-width: calc(100vw - 64px);
 }
 
-div.leaflet-top.leaflet-left {
-  right: 45px;
-  left: auto;
+div.leaflet-top.leaflet-left .leaflet-control {
+  clear: none;
+  float: none;
+  margin: 0 !important;
+}
+
+/* Uniformidad de dimensiones, bordes e íconos en barras superiores (Chrome, Firefox, Edge, Safari, touch) */
+.leaflet-top.leaflet-left .leaflet-bar,
+.leaflet-top.leaflet-right .leaflet-bar,
+.leaflet-touch .leaflet-top.leaflet-left .leaflet-bar,
+.leaflet-touch .leaflet-top.leaflet-right .leaflet-bar {
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+  background-clip: padding-box;
+}
+
+.leaflet-top.leaflet-left .leaflet-bar > a,
+.leaflet-top.leaflet-left .leaflet-bar > div > a,
+.leaflet-top.leaflet-right .leaflet-bar > a,
+.leaflet-touch .leaflet-top.leaflet-left .leaflet-bar > a,
+.leaflet-touch .leaflet-top.leaflet-left .leaflet-bar > div > a,
+.leaflet-touch .leaflet-top.leaflet-right .leaflet-bar > a {
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 26px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+
+.leaflet-top.leaflet-left .leaflet-bar > a:not(.leaflet-control-measure-toggle),
+.leaflet-top.leaflet-left .leaflet-bar > div > a,
+.leaflet-top.leaflet-right .leaflet-bar > a:not([class*="leaflet-draw-"]) {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.leaflet-top.leaflet-left .leaflet-control-measure .leaflet-control-measure-toggle,
+.leaflet-touch .leaflet-top.leaflet-left .leaflet-control-measure .leaflet-control-measure-toggle {
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 26px !important;
+  background-position: center;
+  background-size: 14px 14px;
+  border-radius: 4px;
 }
 
 #top-left-logo {
@@ -1528,9 +1580,9 @@ input:checked.switch+label:after {
 }
 
 /* Control graticula */
-.leaflet-control-customgraticule {
+a.leaflet-control-customgraticule {
   background-image: url(../images/grid.webp);
-  background-size: 70% 70%;
+  background-size: 65% 65%;
   background-repeat: no-repeat;
   background-position: center;
 }
@@ -1551,9 +1603,20 @@ input:checked.switch+label:after {
 }
 
 @media (max-width: 600px) {
+  div.leaflet-top.leaflet-left {
+    right: 42px;
+    gap: 5px;
+    padding: 6px 0 0 6px;
+    max-width: calc(100vw - 52px);
+  }
+
   .leaflet-control {
     margin-left: 5px !important;
     margin-top: 0px !important;
+  }
+
+  div.leaflet-top.leaflet-left .leaflet-control {
+    margin: 0 !important;
   }
 
   div .leaflet-draw-toolbar {
@@ -1562,7 +1625,7 @@ input:checked.switch+label:after {
 
   .leaflet-right .leaflet-control {
     margin-right: 10px !important;
-    margin-top: 0px !important;
+    margin-top: 5px !important;
   }
 
   .leaflet-right .leaflet-control#hideBtnRight,
@@ -1608,7 +1671,11 @@ input:checked.switch+label:after {
 
   .leaflet-control {
     margin-left: 0px !important;
-    margin-top: 0px !important;
+    margin-top: 6px !important;
+  }
+
+  div.leaflet-top.leaflet-left .leaflet-control {
+    margin: 0 !important;
   }
 
   .leaflet-control .basemap-selector {
@@ -1621,12 +1688,12 @@ input:checked.switch+label:after {
   }
 
   div .leaflet-draw-toolbar {
-    margin-top: 0px !important;
+    margin-top: 6px !important;
   }
 
   .leaflet-right .leaflet-control {
-    margin-right: 0px !important;
-    margin-top: 0px !important;
+    margin-right: 10px !important;
+    margin-top: 6px !important;
   }
 
   .leaflet-control-measure-interaction div h3 {
