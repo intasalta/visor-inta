@@ -1,17 +1,22 @@
 ### 1. Layer Management & Catalog
 - **Dual thematic catalog:** Layer menu organized into separate tabs for national thematic coverages (**Capas**) and data produced by experimental stations and regional centers (**Nodos Regionales**).
 - **Active layers & overlay order:** Interactive panel with Drag & Drop reordering, support for catalog layers, external WMS services, and uploaded files (KML, GeoJSON, Shapefile, GeoTIFF), persistent opacity sliders, temporary hide/show, zoom-to-layer, and a live active-layer counter.
+- **Layer swipe (Split curtain):** Interactive vertical or horizontal comparison tool in the left toolbar to compare active layers against each other, active layers against a basemap, or basemaps against each other.
 - **Floating legends:** Independent window to inspect full symbology and references for each active layer.
 - **Basemaps:** Selector for official, satellite, and hybrid cartography (Argenmap, IGN, Google Satellite/Hybrid, OpenStreetMap, Esri).
 - **Layer & place search:** Quick text filter inside the layer panel and top place-name search bar with an aligned dropdown results list.
 
 ### 2. Data Query & Attribute Search
 - **Map identification:** Query attributes by clicking directly on the map or using a drawn geometry as a spatial filter (compatible with WMS/WFS layers, clipped layers, and local files).
+- **Utilities — Quick Report ("What's here / in my parcel?"):** Collapsible menu in the left toolbar grouping citizen-friendly tools. Click any point or draw/select a polygon to get administrative location, coordinates (DMS & Decimal), area in hectares, a combined summary of all active overlapping layers, copyable report text, shareable link, and direct Google Maps directions.
+- **Utilities — Share map / point:** Shareable link generator preserving view, zoom, active layers, and an optional labeled marker, with one-click clipboard copy, WhatsApp sharing, and a locally generated downloadable PNG QR code.
+- **Utilities — Field Measure (Touch / GPS):** Mobile-friendly measurement tool for calculating hectares, m², perimeter, and distances by tapping vertices on the map or capturing live device GPS coordinates.
+- **Utilities — My Saved Places:** Browser-local bookmarks (`localStorage`) storing frequent locations along with zoom, basemap, and active layers for one-click recall, renaming, and sharing.
 - **Advanced attribute search:** Multi-condition logical builder (`AND` / `OR`), *"All fields"* search, spatial filters (entire layer, current map view, or drawn bounding box), map highlighting with auto-zoom, and direct export to KML or GeoJSON.
 
 ### 3. Drawing, Measurement & Geoprocessing Tools
 - **Drawing & editing:** Create points, lines, polygons, rectangles, circles, and editable text labels; customize styles; and download geometries as GeoJSON.
-- **Measurement & graticule:** Interactive distance and area measurement, plus coordinate grid display.
+- **Measurement & graticule:** Interactive distance and area measurement on both desktop and mobile devices, plus coordinate grid display.
 - **Online geoprocessing:** Generate **Contour Lines**, **Elevation / Water Rise**, **Buffer**, **Elevation Profile**, and **Spatial Clip** for WFS/local vector layers and WCS raster coverages.
 - **Field Package (QField / QGIS):** Export compressed offline project packages (`.zip`) ready for field use, featuring automatic spatial clipping (up to 25,000 ha), relative paths, preconfigured QML styles, and integrated satellite basemaps.
 
