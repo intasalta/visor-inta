@@ -72,7 +72,7 @@
   <script src="src/js/components/config-tool/configWindow.js"></script>
 
   <!-- Main Styles -->
-  <link rel="stylesheet" href="src/styles/css/main.css?v=20261210a" />
+  <link rel="stylesheet" href="src/styles/css/main.css?v=20261229c" />
   <link href="src/styles/css/dashboard.css" rel="stylesheet" />
   <!--   <link href="src/js/components/zoomLevel/ZoomLevel.css" rel="stylesheet"> -->
   <link href="src/js/components/fullscreen/fullscreen.css?v=20261210a" rel="stylesheet" />
@@ -81,11 +81,13 @@
   <link href="src/js/components/loadLayersModal/loadLayersModal.css" rel="stylesheet" />
   <link href="src/js/components/context-menu/context-menu.css" rel="stylesheet" />
   <link href="src/js/components/user-message/user-message.css" rel="stylesheet" />
-  <link href="src/js/components/pdfPrinter/pdfPrinter.css?v=20261210a" rel="stylesheet" />
-  <link href="src/js/components/attributeSearch/attributeSearch.css" rel="stylesheet" />
+  <link href="src/js/components/pdfPrinter/pdfPrinter.css?v=20261229g" rel="stylesheet" />
+  <link href="src/js/components/attributeSearch/attributeSearch.css?v=20261229f" rel="stylesheet" />
   <link href="src/js/components/coordinateLocator/coordinateLocator.css" rel="stylesheet" />
   <link href="src/js/components/boxZoom/boxZoom.css" rel="stylesheet" />
   <link href="src/js/components/activeLayersOrder/activeLayersOrder.css" rel="stylesheet" />
+  <link href="src/js/components/layerSwipe/layerSwipe.css?v=20261229a" rel="stylesheet" />
+  <link href="src/js/components/utilities/utilities.css?v=20261229d" rel="stylesheet" />
   <link href="src/js/components/consultData/consultData.css?v=20261210a" rel="stylesheet" />
   <link href="src/js/components/about/about.css?v=20261209c" rel="stylesheet" />
   <link rel="stylesheet" href="src/js/components/table/table.css" />
@@ -94,7 +96,7 @@
   <!-- Argenmap basic libraries  -->
   <script src="dist/js/marked.min.js"></script>
   <script src="src/js/utils/analytics/analytics.js"></script>
-  <script src="src/js/utils/constants/constants.js?v=20261209c"></script>
+  <script src="src/js/utils/constants/constants.js?v=20261229h"></script>
   <script src="src/js/entities.js"></script>
   <script src="src/js/utils/functions/functions.js?v=20261209a"></script>
   <script src="src/js/components/url-interaction/URLInteraction.js"></script>
@@ -104,17 +106,20 @@
   <!--<script src="src/js/components/loadLayersModal/loadLayersModal.js"></script>-->
   <script src="src/js/components/context-menu/context-menu.js"></script>
   <script src="src/js/components/user-message/user-message.js"></script>
-  <script src="src/js/app.js"></script>
+  <script src="src/js/app.js?v=20261229h"></script>
   <script src="src/js/components/styles/styles.js"></script>
   <script src="src/js/components/toolbar/toolbar.js?v=20261210a"></script>
   <script src="src/js/components/UI/UserInterface.js"></script>
-  <script src="src/js/components/about/about.js?v=20261209c"></script>
+  <script src="src/js/components/about/about.js?v=20261229h"></script>
   <script src="src/js/components/geoprocessing/IClipLayer.js"></script>
   <script src="src/js/components/geoprocessing/IQFieldPackage.js?v=20261209a"></script>
-  <script src="src/js/components/attributeSearch/attributeSearch.js"></script>
+  <script src="src/js/components/attributeSearch/attributeSearch.js?v=20261229f"></script>
   <script src="src/js/components/coordinateLocator/coordinateLocator.js"></script>
   <script src="src/js/components/boxZoom/boxZoom.js"></script>
   <script src="src/js/components/activeLayersOrder/activeLayersOrder.js?v=20261209b"></script>
+  <script src="src/js/components/layerSwipe/layerSwipe.js?v=20261229e"></script>
+  <script src="src/js/components/utilities/qrcode.js?v=20261229b"></script>
+  <script src="src/js/components/utilities/utilities.js?v=20261229e"></script>
 
   <!-- Leaflet EditableLabel -->
   <link rel="stylesheet" href="src/js/map/plugins/leaflet/leaflet-editable-label/Leaflet.EditableLabel.css" />
@@ -189,27 +194,37 @@
       <button class="ag-btn ag-btn-primary menu-section-btn" id="sidebar-btn" data-target="sidebar" aria-label="Abrir menú de capas" title="Menú de capas">
         <i class="fa-solid fa-layer-group" aria-label="Ícono de capas"></i>
       </button>
+      <button class="ag-btn ag-btn-primary menu-section-btn" id="basemap-selector-btn" data-target="basemap-selector" aria-label="Abrir selector de mapas base" title="Selector de mapas base">
+        <i class="fa-solid fa-map" aria-label="Ícono de mapa base"></i>
+      </button>
       <button class="ag-btn ag-btn-primary menu-section-btn" id="active-layers-btn" data-target="active-layers-panel" aria-label="Capas activas y orden de superposición" title="Capas activas y orden de superposición">
         <i class="fa-solid fa-arrow-down-up-across-line" aria-label="Ordenar capas activas"></i>
         <span id="active-layers-badge" class="alo-btn-badge badge-hidden">0</span>
       </button>
-      <button class="ag-btn ag-btn-primary menu-section-btn" id="basemap-selector-btn" data-target="basemap-selector" aria-label="Abrir selector de mapas base" title="Selector de mapas base">
-        <i class="fa-solid fa-map" aria-label="Ícono de mapa base"></i>
+      <button class="ag-btn ag-btn-primary menu-section-btn" id="swipe-btn" data-target="swipe-panel" aria-label="Cortina deslizante (Swipe)" title="Cortina Deslizante (Swipe)">
+        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+        <span id="swipe-btn-dot" class="swipe-btn-dot dot-hidden"></span>
       </button>
       <button class="ag-btn ag-btn-primary menu-section-btn" id="load-layer-btn" data-target="load-layer" aria-label="Cargar nuevas capas" title="Agregar capas">
         <i class="bx bxs-layer-plus" aria-label="Ícono de agregar capas"></i>
       </button>
-      <button class="ag-btn ag-btn-primary menu-section-btn" id="nav-help-btn" title="Ayuda" aria-label="Abrir ayuda" data-target="help-tour">
-        <i class="fa-solid fa-question" aria-label="Ícono de ayuda"></i>
+      <button class="ag-btn ag-btn-primary menu-section-btn" id="utilities-btn" data-target="utilities-panel" aria-label="Utilidades y herramientas rápidas" title="Utilidades">
+        <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
+        <span id="util-btn-dot" class="util-btn-dot dot-hidden"></span>
       </button>
       <button class="ag-btn ag-btn-primary menu-section-btn" id="accessibility-btn" title="Accesibilidad" aria-label="Abrir opciones de accesibilidad" data-target="accessibility">
         <i class="fa-solid fa-universal-access" aria-label="Ícono de accesibilidad"></i>
+      </button>
+      <button class="ag-btn ag-btn-primary menu-section-btn" id="nav-help-btn" title="Ayuda" aria-label="Abrir ayuda" data-target="help-tour">
+        <i class="fa-solid fa-question" aria-label="Ícono de ayuda"></i>
       </button>
     </div>
     <div id="menu-content" style="display: flex">
       <!-- <div class="loading"><img alt="loading..." src="src/styles/images/loading.svg"></div> -->
       <div id="sidebar" class="nav nav-sidebar panel panel-default" style="display: none"></div>
       <div id="active-layers-panel" style="display: none"></div>
+      <div id="swipe-panel" style="display: none"></div>
+      <div id="utilities-panel" style="display: none"></div>
       <div id="basemap-selector" style="display: none"></div>
       <div id="load-layer" style="display: none"></div>
       <div id="help-tour" style="display: none"></div>

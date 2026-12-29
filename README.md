@@ -120,6 +120,38 @@ El visor integra capas de recursos naturales, suelos, cobertura y uso del suelo,
 
 ---
 
+### 10. ↔️ Cortina Deslizante (Swipe)
+* **Acceso directo (`src/js/components/layerSwipe/`)**: Botón `#swipe-btn` en la barra lateral izquierda (`#botonera`), debajo de *Capas activas y orden de superposición*.
+* **Tres modos de comparación**:
+  * **Capa vs. Capa**: Compara dos capas activas en el mapa.
+  * **Capa vs. Mapa base**: Contrasta una capa activa frente al mapa base actual o elegido.
+  * **Mapa base vs. Mapa base**: Compara dos mapas base en simultáneo sobre la misma extensión geográfica.
+* **Orientación flexible y soporte multicapa**: Permite alternar entre división **Vertical** u **Horizontal**, intercambiar lados e incluso comparar capas vectoriales/GeoJSON y WMS activas sincronizando dinámicamente los recortes (`clip`) durante desplazamientos y zoom.
+
+---
+
+### 11. 🧰 Menú Desplegable de Utilidades para Público General
+* **Acceso agrupado (`src/js/components/utilities/`)**: Botón `#utilities-btn` en la botonera izquierda que centraliza herramientas ciudadanas y de campo en ventanas flotantes **arrastrables, minimizables y compatibles con mouse y pantallas táctiles**:
+  * **📋 Ficha rápida (*¿Qué hay aquí / en mi lote?*)**: Permite marcar un punto o dibujar/seleccionar un lote para consultar ubicación administrativa (provincia/departamento/localidad), coordenadas (GMS y Decimal), superficie en hectáreas, resumen de todas las capas activas superpuestas (`GetFeatureInfo` / propiedades vectoriales), copia rápida, enlace compartible y acceso directo a Google Maps (*Cómo llegar*).
+  * **🔗 Compartir mapa / punto**: Genera enlaces permanentes con centro, zoom, capas activas y un marcador con nota opcional; incluye copia al portapapeles, envío directo por WhatsApp y generación local de código **QR** descargable en PNG (`qrcode.js`, sin servicios externos).
+  * **📍 Medir en campo (táctil / GPS)**: Optimizada para celulares y tabletas en terreno. Calcula hectáreas, m², perímetro y distancias marcando vértices con el dedo sobre el mapa o capturando puntos directamente con el GPS del dispositivo. Adicionalmente, la herramienta estándar de medición (`Measure`) quedó habilitada también en dispositivos móviles.
+  * **⭐ Mis lugares guardados**: Favoritos persistentes localmente en el navegador (`localStorage`) guardando coordenadas, zoom, mapa base seleccionado y capas activas, con restauración completa al ir al lugar, edición de nombre y enlace compartible.
+
+---
+
+### 12. 🧭 Ordenamiento de Botonera, Uniformidad Multi-Navegador y Legibilidad UI
+* **Secuencia unificada de la botonera izquierda (`#botonera`)**: Capas → Mapas Base → Capas Activas y Orden → Cortina Deslizante (Swipe) → Agregar Capas → Utilidades → Búsqueda por Atributos → Geoprocesos → Accesibilidad → Ayuda.
+* **Uniformidad cross-browser en barra superior**: Botones estandarizados en Chrome, Edge y Firefox (`32px × 32px` en escritorio, `36px × 36px` en móviles) con espaciado homogéneo y controles responsivos.
+* **Legibilidad y visualización independiente de `rem`**: Corrección de estilos en `attributeSearch` y `pdfPrinter` reemplazando unidades `rem` (afectadas por `html { font-size: 10px }` de Bootstrap 3) por tamaños explícitos en `px`, ampliación de diálogos/previsualizaciones, soporte de arrastre táctil y botón de impresión visible también en notebooks/tablets con zoom (`> 768px`).
+* **Recorrido guiado actualizado (`helpTourData.json`)**: El asistente interactivo del botón **Ayuda** incluye ahora las herramientas de la botonera (Mapas Base, Capas Activas, Swipe, Utilidades, Búsqueda por Atributos, Geoprocesos, Accesibilidad) y los controles superiores (Localizador por Coordenadas y Zoom por Ventana).
+
+---
+
+### 13. 📚 Documentación Técnica Bilingüe (`src/docs/`)
+* Documentación completa en español e inglés (`src/docs/configuration.md`, `src/docs/en/configuration.md`, `src/docs/README.md`, `src/docs/en/README.md`, `src/docs/version`), catálogo de funciones (`features.md`, `en/features.md`) y ejemplos listos para usar de `data.json` en `src/docs/ejemplos_data_json/`.
+
+---
+
 ## 🛡️ Mejoras de Seguridad y Endurecimiento Corporativo (Security Hardening)
 
 Esta versión ha sido sometida a un proceso integral de saneamiento y mitigación de vulnerabilidades para cumplir con los estándares de seguridad de la información exigidos en entornos de servidores empresariales e institucionales:
@@ -166,7 +198,12 @@ con_seguridad/
 │   └── fonts/                          # Glyphicons, FontAwesome y tipografías
 └── src/
     ├── docs/
-    │   └── features.md                 # Listado estructurado de funciones del visor
+    │   ├── README.md                   # Índice de documentación (ES)
+    │   ├── configuration.md            # Guía de configuración (ES)
+    │   ├── features.md                 # Listado estructurado de funciones (ES)
+    │   ├── version                     # Versión de referencia documental
+    │   ├── ejemplos_data_json/         # Ejemplos prácticos de data.json
+    │   └── en/                         # Documentación y funciones en inglés
     ├── config/
     │   ├── data.json                   # Catálogo jerárquico de capas y geoservicios
     │   ├── preferences.json            # Configuración general y parámetros
@@ -181,12 +218,15 @@ con_seguridad/
         ├── utils/                      # Utilidades y funciones analíticas
         └── components/
             ├── activeLayersOrder/      # TOC, panes z-index y Drag & Drop
+            ├── layerSwipe/             # Cortina deslizante comparativa (Swipe)
+            ├── utilities/              # Hub de Utilidades (Ficha, Compartir/QR, Medir campo, Favoritos)
             ├── attributeSearch/        # Búsqueda por atributos y espacial
             ├── coordinateLocator/      # Localizador GMS y Decimal
             ├── boxZoom/                # Zoom por Ventana
             ├── geoprocessing/          # Geoprocesos y Paquete QField (IQFieldPackage)
             ├── pdfPrinter/             # Módulo de exportación PDF y vista previa
             ├── openfiles/              # Carga de capas locales (sanitizada)
+            ├── help/                   # Recorrido guiado interactivo (Ayuda)
             ├── toolbar/                # Gestión de herramientas
             └── about/                  # Ventana institucional (Acerca y Funciones)
 ```
