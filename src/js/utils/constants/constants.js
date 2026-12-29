@@ -91,7 +91,7 @@ const PLUGINS = {
   FullScreen: "src/js/components/fullscreen/fullscreen.js",
   geoprocessing: "src/js/components/geoprocessing/geoprocessing.js?v=20261229a",
   loadLayer: "src/js/components/loadLayersModal/loadLayersModal.js",
-  consultData: "src/js/components/consultData/consultData.js",
+  consultData: "src/js/components/consultData/consultData.js?v=20261229i",
   helpTour: "src/js/components/help/helpTour.js?v=20261229h",
   configTool: "src/js/components/config-tool/configTool.js",
   accessibility: "src/js/components/accessibility/accessibility.js",
