@@ -3675,8 +3675,10 @@ function getFeatureInfoAsXLS(info) {
 
 /****** Misc functions ******/
 //Capture map click to clear popinfo array before fill it
+window._consultClickSeq = 0;
 $("#mapa").on("click", function () {
   popupInfo = [];
+  window._consultClickSeq++;
 });
 
 /****** Enveloped functions ******/
@@ -3769,10 +3771,16 @@ function loadWmsTpl(objLayer) {
   }
 
   //Parse FeatureInfo to display into popup (if info is application/json)
-  function parseFeatureInfoJSON(info, idTxt, title) {
+  async function parseFeatureInfoJSON(info, idTxt, title, wmsMeta) {
     info = JSON.parse(info);
     if (info.features.length > 0) {
-      // check if info has any content, if so shows popup
+      let resolvedMeta = [];
+      let features = info.features;
+      if (typeof window.RasterLegendResolver !== "undefined" && wmsMeta) {
+        const enriched = await window.RasterLegendResolver.enrichFeatures(features, wmsMeta);
+        features = enriched.features;
+        resolvedMeta = enriched.resolvedMeta;
+      }
 
       var infoAux =
         '<div class="featureInfo" id="featureInfoPopup' + idTxt + '">';
@@ -3785,16 +3793,22 @@ function loadWmsTpl(objLayer) {
         "</h4>";
       infoAux += '<ul id="featureInfoPopupUL' + idTxt + '">';
 
-      for (i in info.features) {
-        Object.keys(info.features[i].properties).forEach(function (k) {
+      for (let i = 0; i < features.length; i++) {
+        const metaForFeat = resolvedMeta[i] || {};
+        Object.keys(features[i].properties).forEach(function (k) {
           if (k != "bbox") {
-            //Do not show bbox property
+            const match = metaForFeat[k];
             infoAux += "<li>";
-            infoAux += "<b>" + ucwords(k.replace(/_/g, " ")) + ":</b>";
-            if (info.features[i].properties[k] != null) {
-              infoAux += " " + info.features[i].properties[k];
+            if (match && typeof window.RasterLegendResolver !== "undefined") {
+              infoAux += "<b>" + match.fieldLabel + ":</b> ";
+              infoAux += window.RasterLegendResolver.formatHtmlValue(match);
+            } else {
+              infoAux += "<b>" + ucwords(k.replace(/_/g, " ")) + ":</b>";
+              if (features[i].properties[k] != null) {
+                infoAux += " " + features[i].properties[k];
+              }
             }
-            infoAux += "<li>";
+            infoAux += "</li>";
           }
         });
       }
@@ -3813,18 +3827,31 @@ function loadWmsTpl(objLayer) {
   function createWmsLayer(objLayer) {
     //Extends WMS.Source to customize popup behavior
     var MySource = L.WMS.Source.extend({
-      showFeatureInfo: function (latlng, info) {
+      showFeatureInfo: async function (latlng, info) {
         if (!this._map) {
           return;
         }
+        const clickSeq = window._consultClickSeq || 0;
+        let infoParsed;
         if (this.options.INFO_FORMAT == "text/html") {
-          var infoParsed = parseFeatureInfoHTML(info, popupInfo.length);
+          infoParsed = parseFeatureInfoHTML(info, popupInfo.length);
         } else {
-          var infoParsed = parseFeatureInfoJSON(
+          const wmsLayerName =
+            (typeof this.getIdentifyLayers === "function" && this.getIdentifyLayers()[0]) ||
+            objLayer.capa.nombre;
+          infoParsed = await parseFeatureInfoJSON(
             info,
             popupInfo.length,
             this.options.title,
+            {
+              wmsUrl: this._url,
+              layerName: wmsLayerName,
+              style: this.options.styles || "",
+            },
           );
+        }
+        if ((window._consultClickSeq || 0) !== clickSeq) {
+          return;
         }
         if (infoParsed != "") {
           // check if info has any content, if so shows popup
