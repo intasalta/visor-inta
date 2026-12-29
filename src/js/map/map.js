@@ -536,24 +536,22 @@ $("body").on("pluginLoad", function (event, plugin) {
         case "Measure":
           // Leaflet-Measure plugin https://github.com/ljagis/leaflet-measure
           // set decimal and thousands dividers from local configuration
-          if (!isMobile) {
-            var measureControl = new L.Control.Measure({
-              position: "topleft",
-              primaryLengthUnit: "meters",
-              secondaryLengthUnit: "kilometers",
-              primaryAreaUnit: "sqmeters",
-              secondaryAreaUnit: "hectares",
-              collapsed: true,
-              decPoint: DECIMAL_SEPARATOR,
-              thousandsSep: THOUSANDS_SEPARATOR,
-              activeColor: "#157DB9",
-              completedColor: "#0db2e0",
-            });
-            measureControl.addTo(mapa);
-            gestorMenu.plugins["Measure"].setStatus("visible");
-            if (window.toolbarVisibilityToggler) {
-              window.toolbarVisibilityToggler.orderLeftToolbar();
-            }
+          var measureControl = new L.Control.Measure({
+            position: "topleft",
+            primaryLengthUnit: "meters",
+            secondaryLengthUnit: "kilometers",
+            primaryAreaUnit: "sqmeters",
+            secondaryAreaUnit: "hectares",
+            collapsed: true,
+            decPoint: DECIMAL_SEPARATOR,
+            thousandsSep: THOUSANDS_SEPARATOR,
+            activeColor: "#157DB9",
+            completedColor: "#0db2e0",
+          });
+          measureControl.addTo(mapa);
+          gestorMenu.plugins["Measure"].setStatus("visible");
+          if (window.toolbarVisibilityToggler) {
+            window.toolbarVisibilityToggler.orderLeftToolbar();
           }
           break;
         case "geoprocessing":
