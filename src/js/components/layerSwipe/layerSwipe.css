@@ -1,0 +1,430 @@
+/* =========================================================
+   Cortina Deslizante (Swipe) - INTA Digital GEO
+   ========================================================= */
+
+#swipe-btn {
+  position: relative !important;
+}
+
+#swipe-btn.swipe-btn-active {
+  background-color: var(--active-bg-color, #33b560) !important;
+  border-color: var(--active-bg-color, #33b560) !important;
+}
+
+.swipe-btn-dot {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  background: #ffcc00 !important;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25) !important;
+  pointer-events: none !important;
+}
+
+.swipe-btn-dot.dot-hidden {
+  display: none !important;
+}
+
+#swipe-panel {
+  display: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  margin: 0.5rem;
+  max-height: 85vh;
+  border: 0;
+  border-radius: 8px;
+  width: 330px;
+  max-width: 360px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.3);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  z-index: 1000;
+  animation: swipePanelIn 0.2s ease-out;
+}
+
+#swipe-panel.menuFixed {
+  display: block !important;
+}
+
+@keyframes swipePanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 768px) {
+  #swipe-panel {
+    width: 290px;
+    max-width: 300px;
+  }
+}
+
+.swipe-header {
+  background: var(--primary-color, #157DB9);
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--secondary-color, #0c5a8a);
+}
+
+.swipe-header-info {
+  min-width: 0;
+}
+
+.swipe-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swipe-subtitle {
+  margin: 2px 0 0 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.swipe-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swipe-icon-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border: none;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.swipe-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.swipe-icon-btn.pinned {
+  background: #ffcc00;
+  color: #1e293b;
+}
+
+.swipe-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #1e293b;
+}
+
+.swipe-info-banner {
+  background: #f0f9ff;
+  border-left: 3px solid var(--primary-color, #157DB9);
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.swipe-info-banner.warning {
+  background: #fffbeb;
+  border-left-color: #f59e0b;
+  color: #92400e;
+}
+
+.swipe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swipe-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.swipe-side-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  text-transform: none;
+}
+
+.swipe-side-badge.left {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.swipe-side-badge.right {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.swipe-select {
+  width: 100%;
+  height: 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+}
+
+.swipe-select:focus {
+  border-color: var(--primary-color, #157DB9);
+  box-shadow: 0 0 0 2px rgba(21, 125, 185, 0.15);
+}
+
+.swipe-swap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.swipe-swap-btn,
+.swipe-orient-btn {
+  flex: 1;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.swipe-swap-btn:hover,
+.swipe-orient-btn:hover {
+  background: #e2e8f0;
+}
+
+.swipe-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.swipe-btn-primary {
+  flex: 1;
+  background: var(--primary-color, #157DB9);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+
+.swipe-btn-primary:hover {
+  background: #0e6ba0;
+}
+
+.swipe-btn-primary.active-stop {
+  background: #dc2626;
+}
+
+.swipe-btn-primary.active-stop:hover {
+  background: #b91c1c;
+}
+
+.swipe-btn-secondary {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.swipe-btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+/* Barra divisoria sobre el mapa */
+.swipe-divider {
+  position: absolute;
+  z-index: 650;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.swipe-divider.vertical {
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+  cursor: ew-resize;
+}
+
+.swipe-divider.horizontal {
+  left: 0;
+  right: 0;
+  height: 4px;
+  margin-top: -2px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+  cursor: ns-resize;
+}
+
+.swipe-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--primary-color, #157DB9);
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: inherit;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.swipe-handle:hover,
+.swipe-divider.dragging .swipe-handle {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #0e6ba0;
+}
+
+.swipe-edge-label {
+  position: absolute;
+  background: rgba(15, 23, 42, 0.8);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.swipe-divider.vertical .swipe-edge-label.side-a {
+  top: 50%;
+  right: 26px;
+  transform: translateY(-50%);
+}
+
+.swipe-divider.vertical .swipe-edge-label.side-b {
+  top: 50%;
+  left: 26px;
+  transform: translateY(-50%);
+}
+
+.swipe-divider.horizontal .swipe-edge-label.side-a {
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+}
+
+.swipe-divider.horizontal .swipe-edge-label.side-b {
+  left: 50%;
+  top: 26px;
+  transform: translateX(-50%);
+}
+
+/* Indicador flotante compacto en el mapa mientras está activo */
+.swipe-floating-pill {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 660;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 5px 10px 5px 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  max-width: 90vw;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.swipe-pill-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 340px;
+}
+
+.swipe-pill-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.swipe-pill-btn:hover {
+  background: #e2e8f0;
+}
+
+.swipe-pill-btn.danger {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.swipe-pill-btn.danger:hover {
+  background: #fee2e2;
+}

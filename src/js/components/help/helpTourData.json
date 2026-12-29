@@ -84,7 +84,7 @@
       "element": "#basemap-selector-btn",
       "description": {
         "title": "Acceso al selector de mapas base",
-        "text": "Botón para abrir y cerrar el selector de mapas base. Aquí podrás elegir entre distintos mapas base, incluyendo mapas topográficos e imágenes satelitales."
+        "text": "Botón ubicado debajo de Capas para abrir y cerrar el selector de mapas base (mapas topográficos, Argenmap, imágenes satelitales e híbridos)."
       },
       "placement": "right"
     },
@@ -94,6 +94,22 @@
       "description": {
         "title": "Lista de mapas base",
         "text": "Selecciona uno de los mapas base disponibles para visualizar en el mapa. Puedes elegir entre mapas topográficos, imágenes satelitales y otros mapas especializados."
+      },
+      "placement": "right"
+    },
+    {
+      "element": "#active-layers-btn",
+      "description": {
+        "title": "Capas activas y orden de superposición",
+        "text": "Visualizá el contador de capas activas, reordená su superposición arrastrándolas, regulá su transparencia (opacidad), ocultá/mostrá capas o consultá sus referencias y leyendas."
+      },
+      "placement": "right"
+    },
+    {
+      "element": "#swipe-btn",
+      "description": {
+        "title": "Cortina deslizante (Swipe)",
+        "text": "Compará visualmente en pantalla dividida (vertical u horizontal) dos capas activas entre sí, una capa frente al mapa base o dos mapas base en simultáneo."
       },
       "placement": "right"
     },
@@ -110,7 +126,31 @@
       "needClickToOpen": "#load-layer-btn",
       "description": {
         "title": "Agregar capas",
-        "text": "Es posible cargar capas desde archivos en formato KML, GeoJSON, GPX, SHP (en formato .zip), WKT (en formato .txt o .wkt) y TopoJSON (en formato .json). También se pueden agregar capas a través de un WMS proporcionando su URL."
+        "text": "Es posible cargar capas desde archivos en formato KML, GeoJSON, GPX, SHP (en formato .zip), WKT (en formato .txt o .wkt), TopoJSON (.json) y GeoTIFF. También se pueden agregar capas mediante la URL de un servicio WMS o WMTS."
+      },
+      "placement": "right"
+    },
+    {
+      "element": "#utilities-btn",
+      "description": {
+        "title": "Utilidades rápidas",
+        "text": "Menú desplegable con cuatro herramientas prácticas en ventanas móviles y minimizables: Ficha rápida (¿Qué hay en un punto o lote?), Compartir mapa/punto (enlace, WhatsApp y código QR), Medir en campo (táctil / GPS) y Mis lugares guardados."
+      },
+      "placement": "right"
+    },
+    {
+      "element": "#attribute-search-btn",
+      "description": {
+        "title": "Búsqueda por atributos",
+        "text": "Construí consultas con filtros lógicos (AND / OR), buscá en todos los campos y aplicá filtros espaciales (toda la capa, vista actual o recuadro dibujado) con resaltado en el mapa y descarga en GeoJSON o KML."
+      },
+      "placement": "right"
+    },
+    {
+      "element": "#geoprocesos-btn",
+      "description": {
+        "title": "Geoprocesos y Paquete QField",
+        "text": "Herramientas de análisis espacial para generar curvas de nivel, cota, áreas de influencia (buffer), perfiles de elevación, recorte espacial (Clip) y exportación de paquetes offline para QField (.zip)."
       },
       "placement": "right"
     },
@@ -118,7 +158,7 @@
       "element": "#accessibility-btn",
       "description": {
         "title": "Panel de Accesibilidad",
-        "text": "Botón para abrir y cerrar el menú de accesibilidad. Aquí podrás acceder a herramientas de accesibilidad para mejorar la experiencia de uso del visor."
+        "text": "Botón ubicado debajo de Geoprocesos para abrir y cerrar las opciones de accesibilidad y mejorar la experiencia de uso del visor."
       },
       "placement": "right"
     },
@@ -128,14 +168,6 @@
       "description": {
         "title": "Herramientas de accesibilidad",
         "text": "Configurá opciones de accesibilidad y visualización del visor, incluyendo tamaño de texto, estilo de mapas base y colores de la interfaz."
-      },
-      "placement": "right"
-    },
-    {
-      "element": "#geoprocesos-btn",
-      "description": {
-        "title": "Geoprocesos",
-        "text": "Herramientas de procesamiento para generar nueva información a partir de capas. Entre las opciones disponibles incluyen opciones para crear curvas de nivel, cotas, perfiles de elevación y áreas de influencia."
       },
       "placement": "right"
     },
@@ -151,7 +183,31 @@
       "element": ".leaflet-control-measure-toggle",
       "description": {
         "title": "Mediciones",
-        "text": "Toma medidas de distancia dibujando una recta o de área dibujando un polígono."
+        "text": "Toma medidas de distancia dibujando una polilínea o de área y perímetro dibujando un polígono, disponible tanto en escritorio como en celulares."
+      },
+      "placement": "bottom"
+    },
+    {
+      "element": "#coordinateLocator",
+      "description": {
+        "title": "Localizar por coordenadas",
+        "text": "Ingresá coordenadas en Grados, Minutos y Segundos (GMS) o Grados Decimales (DD) para ubicar un punto exacto en el mapa o copiar coordenadas fácilmente."
+      },
+      "placement": "bottom"
+    },
+    {
+      "element": "#boxZoomIn",
+      "description": {
+        "title": "Zoom por ventana (+)",
+        "text": "Trazá un recuadro sobre el mapa para acercar la vista exactamente a esa zona (pulsá Escape para cancelar)."
+      },
+      "placement": "bottom"
+    },
+    {
+      "element": "#boxZoomOut",
+      "description": {
+        "title": "Zoom por ventana (-)",
+        "text": "Trazá un recuadro sobre el mapa para alejar la vista manteniendo centrada el área seleccionada."
       },
       "placement": "bottom"
     },
@@ -192,7 +248,7 @@
       "element": "#pdfPrinter",
       "description": {
         "title": "Imprimir o guardar PDF",
-        "text": "Imprime el mapa con las capas y dibujos agregados utilizando el asistente de impresión propio del navegador. También permite guardar la imagen como PDF."
+        "text": "Generá mapas cartográficos en PDF con vista previa en vivo, título, subtítulo, orientación horizontal o vertical, formatos A4/A3, escala, norte y referencias dinámicas de tus capas activas."
       },
       "placement": "bottom"
     },

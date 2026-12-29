@@ -53,9 +53,12 @@ class AttributeSearch {
       this.toggleModal();
     };
 
-    const geoprocesosBtn = document.getElementById("geoprocesos-btn");
-    if (geoprocesosBtn) {
-      botonera.insertBefore(btn, geoprocesosBtn);
+    const anchorBtn =
+      document.getElementById("geoprocesos-btn") ||
+      document.getElementById("accessibility-btn") ||
+      document.getElementById("nav-help-btn");
+    if (anchorBtn) {
+      botonera.insertBefore(btn, anchorBtn);
     } else {
       botonera.appendChild(btn);
     }
@@ -732,7 +735,14 @@ class AttributeSearch {
     if (!dialog || !handle) return;
     let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
 
-    handle.onmousedown = (e) => {
+    const getPoint = (ev) => {
+      if (ev.touches && ev.touches[0]) {
+        return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+      }
+      return { x: ev.clientX, y: ev.clientY };
+    };
+
+    const startDrag = (e) => {
       if (
         e.target.tagName === "BUTTON" ||
         e.target.closest("button") ||
@@ -741,19 +751,23 @@ class AttributeSearch {
       ) {
         return;
       }
-      e.preventDefault();
-      pos3 = e.clientX;
-      pos4 = e.clientY;
-      document.onmouseup = closeDrag;
-      document.onmousemove = dragMove;
+      if (e.cancelable) e.preventDefault();
+      const pt = getPoint(e);
+      pos3 = pt.x;
+      pos4 = pt.y;
+      document.addEventListener("mouseup", closeDrag);
+      document.addEventListener("mousemove", dragMove);
+      document.addEventListener("touchend", closeDrag);
+      document.addEventListener("touchmove", dragMove, { passive: false });
     };
 
     function dragMove(e) {
-      e.preventDefault();
-      pos1 = pos3 - e.clientX;
-      pos2 = pos4 - e.clientY;
-      pos3 = e.clientX;
-      pos4 = e.clientY;
+      if (e.cancelable) e.preventDefault();
+      const pt = getPoint(e);
+      pos1 = pos3 - pt.x;
+      pos2 = pos4 - pt.y;
+      pos3 = pt.x;
+      pos4 = pt.y;
 
       dialog.style.position = "fixed";
       dialog.style.margin = "0";
@@ -765,9 +779,14 @@ class AttributeSearch {
     }
 
     function closeDrag() {
-      document.onmouseup = null;
-      document.onmousemove = null;
+      document.removeEventListener("mouseup", closeDrag);
+      document.removeEventListener("mousemove", dragMove);
+      document.removeEventListener("touchend", closeDrag);
+      document.removeEventListener("touchmove", dragMove);
     }
+
+    handle.onmousedown = startDrag;
+    handle.addEventListener("touchstart", startDrag, { passive: false });
   }
 
   /**
@@ -784,7 +803,7 @@ class AttributeSearch {
     if (!this.currentLayer) return;
 
     const box = document.getElementById("as-conditions-box");
-    box.innerHTML = `<div style="font-size:0.85rem; color:#6b7280; text-align:center; padding:10px;"><span class="as-spinner" style="border-top-color:var(--primary-color, #157DB9); border-color:rgba(21,125,185,0.2);"></span> Cargando atributos de la capa...</div>`;
+    box.innerHTML = `<div style="font-size:13px; color:#64748b; text-align:center; padding:12px;"><span class="as-spinner" style="border-top-color:var(--primary-color, #157DB9); border-color:rgba(21,125,185,0.2);"></span> Cargando atributos de la capa...</div>`;
 
     try {
       this.availableFields = await this.fetchLayerFields(this.currentLayer);

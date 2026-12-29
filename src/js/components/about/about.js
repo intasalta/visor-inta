@@ -164,7 +164,7 @@ class AboutUs {
         '<div style="padding: 20px; text-align: center; color: #64748b;">Cargando funcionalidades...</div>';
     }
 
-    fetch("src/docs/features.md?v=20261209c")
+    fetch("src/docs/features.md?v=20261229h")
       .then((response) => {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.text();
@@ -317,7 +317,7 @@ class AboutUs {
    * Verifica si hay funciones nuevas y muestra el dot solo la primera vez que hay un cambio.
    */
   check() {
-    fetch("src/docs/features.md?v=20261209c")
+    fetch("src/docs/features.md?v=20261229h")
       .then((response) => (response.ok ? response.text() : ""))
       .then((markdown) => {
         if (!markdown) return;

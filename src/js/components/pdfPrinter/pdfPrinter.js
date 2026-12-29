@@ -49,7 +49,7 @@ class PdfPrinter {
    * Crea y agrega el botón de control al mapa.
    */
   createComponent() {
-    if (window.innerWidth <= 1150) {
+    if (window.innerWidth <= 768) {
       return;
     }
     try {
@@ -216,8 +216,8 @@ class PdfPrinter {
 
                 <div class="pdf-pv-body ${this.printSettings.orientation}" id="pv-body">
                   <div class="pdf-pv-map-container" id="pv-map-container">
-                    <div id="pv-map-placeholder" style="font-size: 8px; color: #64748b; text-align: center;">
-                      <i class="fas fa-map" style="font-size: 16px; margin-bottom: 4px; display: block;"></i>
+                    <div id="pv-map-placeholder" style="font-size: 12px; color: #475569; text-align: center;">
+                      <i class="fas fa-map" style="font-size: 22px; margin-bottom: 6px; display: block;"></i>
                       Generando vista previa...
                     </div>
                     <div class="pdf-pv-north" id="pv-north">N ↑</div>
@@ -233,7 +233,7 @@ class PdfPrinter {
                           <span>${this.#escapeHtml(c.titulo)}</span>
                         </div>
                       `).join('')}
-                      ${capasActivas.length > 6 ? `<div style="font-size:6px;color:#888;">+ ${capasActivas.length - 6} capas más</div>` : ''}
+                      ${capasActivas.length > 6 ? `<div style="font-size:8px;color:#4b5563;">+ ${capasActivas.length - 6} capas más</div>` : ''}
                     </div>
                   </div>
                 </div>
@@ -653,7 +653,7 @@ class PdfPrinter {
         const placeholder = document.getElementById("pv-map-placeholder");
         if (placeholder) {
           placeholder.innerHTML = `
-            <i class="fas fa-map" style="font-size: 16px; margin-bottom: 4px; display: block;"></i>
+            <i class="fas fa-map" style="font-size: 22px; margin-bottom: 6px; display: block;"></i>
             Vista previa lista al imprimir
           `;
         }

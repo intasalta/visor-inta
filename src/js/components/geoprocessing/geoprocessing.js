@@ -69,7 +69,17 @@ class Geoprocessing {
         this.closeModal();
       }
     };
-    document.querySelector("#botonera").append(btnElement);
+    const botonera = document.querySelector("#botonera");
+    if (botonera) {
+      const anchorBtn =
+        document.getElementById("accessibility-btn") ||
+        document.getElementById("nav-help-btn");
+      if (anchorBtn) {
+        botonera.insertBefore(btnElement, anchorBtn);
+      } else {
+        botonera.append(btnElement);
+      }
+    }
   }
 
   closeModal() {

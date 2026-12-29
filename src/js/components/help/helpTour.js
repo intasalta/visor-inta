@@ -12,7 +12,7 @@ class HelpTour {
    */
   async fetchHelpTourData() {
     try {
-      const response = await fetch("src/js/components/help/helpTourData.json");
+      const response = await fetch("src/js/components/help/helpTourData.json?v=20261229h");
       if (!response.ok) {
         throw new Error(`An error has occurred: ${response.status}`);
       }
