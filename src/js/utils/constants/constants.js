@@ -87,12 +87,12 @@ const PLUGINS = {
     _PATH +
     "leaflet-simple-map-screenshoter/leaflet-simple-map-screenshoter.js",
   turf: "src/js/plugins/turf/turf.min.js",
-  pdfPrinter: "src/js/components/pdfPrinter/pdfPrinter.js?v=20261209c",
+  pdfPrinter: "src/js/components/pdfPrinter/pdfPrinter.js?v=20261229g",
   FullScreen: "src/js/components/fullscreen/fullscreen.js",
-  geoprocessing: "src/js/components/geoprocessing/geoprocessing.js?v=20261209a",
+  geoprocessing: "src/js/components/geoprocessing/geoprocessing.js?v=20261229a",
   loadLayer: "src/js/components/loadLayersModal/loadLayersModal.js",
   consultData: "src/js/components/consultData/consultData.js",
-  helpTour: "src/js/components/help/helpTour.js",
+  helpTour: "src/js/components/help/helpTour.js?v=20261229h",
   configTool: "src/js/components/config-tool/configTool.js",
   accessibility: "src/js/components/accessibility/accessibility.js",
 };
