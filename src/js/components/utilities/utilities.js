@@ -395,26 +395,8 @@ class QuickReportTool {
       // 1. Capa WMS / WMTS en overlayMaps
       const lyr = window.overlayMaps ? window.overlayMaps[layerName] : null;
       if (lyr && lyr._source && typeof lyr._source.getFeatureInfoParams === "function") {
-        try {
-          const src = lyr._source;
-          const queryLayers = [lyr._name || layerName];
-          const params = src.getFeatureInfoParams(point, queryLayers);
-          params.info_format = "application/json";
-          params.INFO_FORMAT = "application/json";
-          params.feature_count = 5;
-          const url = src._url + L.Util.getParamString(params, src._url);
-
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
-          const resp = await fetch(url, { signal: controller.signal });
-          clearTimeout(timer);
-
-          if (resp.ok) {
-            const text = await resp.text();
-            const parsed = this._parseFeatureInfoText(text);
-            parsed.forEach((p) => features.push(p));
-          }
-        } catch (err) {}
+        const wmsFeatures = await this._queryWmsAtPoint(lyr, layerName, point);
+        wmsFeatures.forEach((p) => features.push(p));
       } else {
         // 2. Capa vectorial local (KML, GeoJSON, SHP)
         const vecFeatures = this._queryLocalVectorAtPoint(layerName, lat, lng);
@@ -428,6 +410,43 @@ class QuickReportTool {
 
     await Promise.all(tasks);
     return results;
+  }
+
+  async _queryWmsAtPoint(lyr, layerName, point) {
+    try {
+      const src = lyr._source;
+      const wmsLayerName = lyr._name || layerName;
+      const params = src.getFeatureInfoParams(point, [wmsLayerName]);
+      params.info_format = "application/json";
+      params.INFO_FORMAT = "application/json";
+      params.feature_count = 5;
+      const url = src._url + L.Util.getParamString(params, src._url);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const resp = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+
+      if (!resp.ok) return [];
+      const text = await resp.text();
+      const parsed = this._parseFeatureInfoText(text);
+      if (parsed.length === 0) return [];
+
+      if (typeof window.RasterLegendResolver !== "undefined") {
+        const wmsMeta = {
+          wmsUrl: src._url,
+          layerName: wmsLayerName,
+          style: src.options ? src.options.styles : "",
+        };
+        return await Promise.all(
+          parsed.map((kvList) => window.RasterLegendResolver.enrichKeyValueList(kvList, wmsMeta)),
+        );
+      }
+
+      return parsed;
+    } catch (err) {
+      return [];
+    }
   }
 
   _parseFeatureInfoText(text) {
@@ -746,26 +765,11 @@ class QuickReportTool {
           wfsFeatures.forEach((p) => features.push(p));
         } else {
           // Fallback: GetFeatureInfo en el centroide del lote
-          try {
-            const src = lyr._source;
-            const params = src.getFeatureInfoParams(centerPt, [lyr._name || layerName]);
-            params.info_format = "application/json";
-            params.INFO_FORMAT = "application/json";
-            params.feature_count = 5;
-            const url = src._url + L.Util.getParamString(params, src._url);
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 5000);
-            const resp = await fetch(url, { signal: controller.signal });
-            clearTimeout(timer);
-            if (resp.ok) {
-              const text = await resp.text();
-              const parsed = this._parseFeatureInfoText(text);
-              if (parsed.length > 0) {
-                parsed.forEach((p) => features.push(p));
-                note = "Centro del lote";
-              }
-            }
-          } catch (err) {}
+          const centerFeatures = await this._queryWmsAtPoint(lyr, layerName, centerPt);
+          if (centerFeatures.length > 0) {
+            centerFeatures.forEach((p) => features.push(p));
+            note = "Centro del lote";
+          }
         }
       } else if (typeof turf !== "undefined" && window.activeLayersOrderInstance) {
         const vecLayers = window.activeLayersOrderInstance._getGroupLeafletLayers(layerName) || [];
@@ -992,10 +996,12 @@ class QuickReportTool {
                   <div class="ficha-feature-block">
                     <div class="ficha-kv-grid">
                       ${feat
-                        .map(
-                          (kv) =>
-                            `<span class="ficha-kv-key">${this._escapeHtml(kv.key)}:</span><span class="ficha-kv-val">${this._escapeHtml(kv.value)}</span>`,
-                        )
+                        .map((kv) => {
+                          const swatch = kv.swatchColor
+                            ? `<span class="ficha-kv-swatch" style="background:${this._escapeHtml(kv.swatchColor)};"></span>`
+                            : "";
+                          return `<span class="ficha-kv-key">${this._escapeHtml(kv.key)}:</span><span class="ficha-kv-val">${swatch}${this._escapeHtml(kv.value)}</span>`;
+                        })
                         .join("")}
                     </div>
                   </div>

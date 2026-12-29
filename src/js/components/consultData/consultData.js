@@ -213,52 +213,7 @@ function createImportWmsLayer(layer) {
   // Extend L.WMS.Source to create a custom behavior for WMS layers
   const MySource = L.WMS.Source.extend({
     showFeatureInfo: function (latlng, info) {
-      const layerName = layer.name;
-
-      // Return if map is not initialized
-      if (!this._map) return;
-
-      if (!loadTableAsPopUp) {
-        let infoParsed;
-        switch (this.options.INFO_FORMAT) {
-          case "application/json":
-            if (info.trim().startsWith('{') || info.trim().startsWith('[')) {
-              infoParsed = parseFeatureInfoJSON(info, popupInfo.length, this.options.title);
-            } else if (info.trim().startsWith('<')) {
-              infoParsed = parseFeatureInfoXML(info, popupInfo.length, this.options.title);
-            } else {
-              console.warn('Unrecognized data format');
-              infoParsed = '';
-            }
-            break;
-          case "text/html":
-            infoParsed = parseFeatureInfoHTML(info, popupInfo.length);
-            break;
-          default:
-            console.warn(`Unsupported INFO_FORMAT: ${this.options.INFO_FORMAT}`);
-            infoParsed = '';
-        }
-        if (infoParsed === "LayerNotQueryable") {
-          // If the layer is not queryable, exit function
-          return;
-        }
-        if (infoParsed) {
-          // Add parsed info to popup if not empty
-          popupInfo.push(infoParsed);
-        }
-        if (popupInfo.length > 0) {
-          popupInfoToPaginate = [...popupInfo]; // Clone array for pagination
-          latlngTmp = latlng;
-          this._map.openPopup(
-            paginateFeatureInfo(popupInfo, 0, false, true),
-            latlng
-          ); // Display popup with paginated info
-          popupInfoPage = 0;
-        }
-      } else {
-        const tableData = new Datatable(JSON.parse(info), latlng);
-        createTabulator(tableData, layerName);
-      }
+      return handleWmsShowFeatureInfo(this, latlng, info, layer.name);
     },
   });
 
@@ -300,52 +255,10 @@ function createWmsLayer(objLayer) {
   // Extend L.WMS.Source to customize popup behavior
   const MySource = L.WMS.Source.extend({
     showFeatureInfo: function (latlng, info) {
-      const layerName = layer.titulo;
-
-      // Return if map is not initialized
-      if (!this._map) return;
-
-      if (!loadTableAsPopUp) {
-        let infoParsed;
-        switch (this.options.INFO_FORMAT) {
-          case "application/json":
-            if (info.trim().startsWith('{') || info.trim().startsWith('[')) {
-              infoParsed = parseFeatureInfoJSON(info, popupInfo.length, this.options.title);
-            } else if (info.trim().startsWith('<')) {
-              infoParsed = parseFeatureInfoXML(info, popupInfo.length, this.options.title);
-            } else {
-              console.warn('Unrecognized data format');
-              infoParsed = '';
-            }
-            break;
-          case "text/html":
-            infoParsed = parseFeatureInfoHTML(info, popupInfo.length);
-            break;
-          default:
-            console.warn(`Unsupported INFO_FORMAT: ${this.options.INFO_FORMAT}`);
-            infoParsed = '';
-        }
-        if (infoParsed === "LayerNotQueryable") {
-          // If the layer is not queryable, exit function
-          return;
-        }
-        if (infoParsed) {
-          // Add parsed info to popup if not empty
-          popupInfo.push(infoParsed);
-        }
-        if (popupInfo.length > 0) {
-          popupInfoToPaginate = [...popupInfo]; // Clone array for pagination
-          latlngTmp = latlng;
-          this._map.openPopup(
-            paginateFeatureInfo(popupInfo, 0, false, true),
-            latlng
-          ); // Display popup with paginated info
-          popupInfoPage = 0;
-        }
-      } else {
-        const tableData = new Datatable(JSON.parse(info), latlng);
-        createTabulator(tableData, layerName);
-      }
+      const wmsLayerName =
+        (typeof this.getIdentifyLayers === "function" && this.getIdentifyLayers()[0]) ||
+        layerSelected.nombre;
+      return handleWmsShowFeatureInfo(this, latlng, info, layer.titulo, wmsLayerName);
     },
   });
 
@@ -367,6 +280,127 @@ function createWmsLayer(objLayer) {
   overlayMaps[layerSelected.nombre]._source.options.identify = true;
 }
 
+
+/**
+ * Processes WMS GetFeatureInfo responses, resolving raster numeric codes from SLD/legend when available.
+ * @private
+ */
+async function handleWmsShowFeatureInfo(source, latlng, info, tableLayerName, wmsLayerName) {
+  if (!source || !source._map) return;
+
+  const clickSeq = window._consultClickSeq || 0;
+  const resolvedLayerName =
+    wmsLayerName ||
+    (typeof source.getIdentifyLayers === "function" && source.getIdentifyLayers()[0]) ||
+    tableLayerName;
+  const wmsMeta = {
+    wmsUrl: source._url,
+    layerName: resolvedLayerName,
+    style: source.options ? source.options.styles : "",
+  };
+
+  if (!loadTableAsPopUp) {
+    let infoParsed;
+    switch (source.options.INFO_FORMAT) {
+      case "application/json":
+        if (info.trim().startsWith("{") || info.trim().startsWith("[")) {
+          infoParsed = await parseFeatureInfoJSONAsync(
+            info,
+            popupInfo.length,
+            source.options.title,
+            wmsMeta
+          );
+        } else if (info.trim().startsWith("<")) {
+          infoParsed = parseFeatureInfoXML(info, popupInfo.length, source.options.title);
+        } else {
+          console.warn("Unrecognized data format");
+          infoParsed = "";
+        }
+        break;
+      case "text/html":
+        infoParsed = parseFeatureInfoHTML(info, popupInfo.length);
+        break;
+      default:
+        console.warn(`Unsupported INFO_FORMAT: ${source.options.INFO_FORMAT}`);
+        infoParsed = "";
+    }
+
+    if ((window._consultClickSeq || 0) !== clickSeq) {
+      return;
+    }
+    if (infoParsed === "LayerNotQueryable") {
+      return;
+    }
+    if (infoParsed) {
+      popupInfo.push(infoParsed);
+    }
+    if (popupInfo.length > 0) {
+      popupInfoToPaginate = [...popupInfo];
+      latlngTmp = latlng;
+      source._map.openPopup(paginateFeatureInfo(popupInfo, 0, false, true), latlng);
+      popupInfoPage = 0;
+    }
+  } else {
+    let parsedJson = JSON.parse(info);
+    if (
+      parsedJson &&
+      Array.isArray(parsedJson.features) &&
+      typeof window.RasterLegendResolver !== "undefined"
+    ) {
+      const enriched = await window.RasterLegendResolver.enrichFeatures(parsedJson.features, wmsMeta);
+      if ((window._consultClickSeq || 0) !== clickSeq) return;
+      parsedJson = {
+        ...parsedJson,
+        features: enriched.features.map((feat, idx) => {
+          const meta = enriched.resolvedMeta[idx] || {};
+          if (!feat || !feat.properties || Object.keys(meta).length === 0) return feat;
+          const nextProps = {};
+          Object.keys(feat.properties).forEach((k) => {
+            if (meta[k]) {
+              nextProps[meta[k].fieldLabel] = window.RasterLegendResolver.formatPlainText(meta[k]);
+            } else {
+              nextProps[k] = feat.properties[k];
+            }
+          });
+          return { ...feat, properties: nextProps };
+        }),
+      };
+    }
+    const tableData = new Datatable(parsedJson, latlng);
+    createTabulator(tableData, tableLayerName);
+  }
+}
+
+/**
+ * Parses the JSON feature info asynchronously and enriches raster values using SLD/GetLegendGraphic.
+ */
+async function parseFeatureInfoJSONAsync(info, idTxt, title, wmsMeta) {
+  if (info.includes("Either no layer was queryable, or no layers were specified using QUERY_LAYERS")) {
+    return "LayerNotQueryable";
+  }
+
+  const parsed = JSON.parse(info);
+  if (parsed.exceptions) {
+    if (parsed.exceptions[0].code === "LayerNotQueryable") {
+      return parsed.exceptions[0].code;
+    }
+    new UserMessage("WMS error: " + parsed.exceptions[0].text, true, "error");
+    return 0;
+  }
+
+  if (parsed.features && parsed.features.length > 0) {
+    let resolvedMeta = [];
+    let featuresToRender = parsed.features;
+    if (typeof window.RasterLegendResolver !== "undefined" && wmsMeta) {
+      const enriched = await window.RasterLegendResolver.enrichFeatures(parsed.features, wmsMeta);
+      featuresToRender = enriched.features;
+      resolvedMeta = enriched.resolvedMeta;
+    }
+    return createFeatureInfoHTML(featuresToRender, idTxt, title, resolvedMeta);
+  }
+
+  return "";
+}
 
 /**
  * Parses the HTML feature info to display in a popup.
@@ -453,20 +487,27 @@ function parseFeatureInfoJSON(info, idTxt, title) {
  * @returns {string} HTML string for the popup.
  * @private
  */
-function createFeatureInfoHTML(features, idTxt, title) {
+function createFeatureInfoHTML(features, idTxt, title, resolvedMeta = []) {
   let infoAux = '<div class="featureInfo" id="featureInfoPopup' + idTxt + '">';
   infoAux += '<div class="featureGroup">';
   infoAux += '<div style="/*padding:1em*/" class="individualFeature">';
   infoAux += '<div class="individualFeatureTitle" class="individualFeatureTitle" style="border-top:1px solid gray;">' + title + '</div>';
   infoAux += '<ul>';
 
-  features.forEach(feature => {
+  features.forEach((feature, idx) => {
+    const metaForFeat = resolvedMeta[idx] || {};
     Object.keys(feature.properties).forEach(key => {
       if (key !== "bbox" && !templateFeatureInfoFieldException.includes(key)) {
+        const match = metaForFeat[key];
         infoAux += '<li>';
-        infoAux += '<b>' + ucwords(key.replace(/_/g, " ")) + ':</b>';
-        if (feature.properties[key] != null) {
-          infoAux += '<span>' + feature.properties[key] + '</span>';
+        if (match && typeof window.RasterLegendResolver !== "undefined") {
+          infoAux += '<b>' + match.fieldLabel + ':</b>';
+          infoAux += '<span>' + window.RasterLegendResolver.formatHtmlValue(match) + '</span>';
+        } else {
+          infoAux += '<b>' + ucwords(key.replace(/_/g, " ")) + ':</b>';
+          if (feature.properties[key] != null) {
+            infoAux += '<span>' + feature.properties[key] + '</span>';
+          }
         }
         infoAux += '</li>';
       }

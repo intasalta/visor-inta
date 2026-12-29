@@ -428,6 +428,16 @@
   word-break: break-word;
 }
 
+.ficha-kv-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
 .ficha-quick-links {
   display: flex;
   gap: 6px;
