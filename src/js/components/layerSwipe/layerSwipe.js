@@ -24,9 +24,12 @@ class LayerSwipe {
     this._clippedElements = [];
     this._tempBasemaps = [];
     this._isDragging = false;
+    this._isApplyingVisuals = false;
+    this._layersChangedTimer = null;
     this._mapHooksAttached = false;
     this._panelObserverAttached = false;
     this._lastSig = "";
+    this._lastKnownBasemapKey = "";
 
     this._onPointerMove = this._handlePointerMove.bind(this);
     this._onPointerUp = this._handlePointerUp.bind(this);
@@ -108,13 +111,23 @@ class LayerSwipe {
   }
 
   _attachMapHooks() {
+    const scheduleChange = (e) => {
+      if (this._isApplyingVisuals) return;
+      if (e && e.layer && e.layer._isSwipeTempLayer) return;
+      if (this._layersChangedTimer) clearTimeout(this._layersChangedTimer);
+      this._layersChangedTimer = setTimeout(() => {
+        this._layersChangedTimer = null;
+        this._onLayersChanged();
+      }, 180);
+    };
+
     const tryAttach = () => {
       if (window.mapa && typeof window.mapa.on === "function" && !this._mapHooksAttached) {
         this._mapHooksAttached = true;
+        this._lastKnownBasemapKey = this._getCurrentBasemapKey();
+        this._lastSig = this._getActiveSignature();
         window.mapa.on("move zoom viewreset resize moveend zoomend", this._onMapUpdate);
-        window.mapa.on("layeradd layerremove baselayerchange", () => {
-          setTimeout(() => this._onLayersChanged(), 180);
-        });
+        window.mapa.on("layeradd layerremove baselayerchange", scheduleChange);
       }
     };
 
@@ -123,6 +136,7 @@ class LayerSwipe {
     setTimeout(tryAttach, 1800);
 
     setInterval(() => {
+      if (this._isApplyingVisuals) return;
       const sig = this._getActiveSignature();
       if (sig !== this._lastSig) {
         this._lastSig = sig;
@@ -138,19 +152,38 @@ class LayerSwipe {
   }
 
   _onLayersChanged() {
+    if (this._isApplyingVisuals) return;
+
     if (this._suppressLayersChangedUntil && Date.now() < this._suppressLayersChangedUntil) {
+      this._lastKnownBasemapKey = this._getCurrentBasemapKey();
+      this._lastSig = this._getActiveSignature();
       if (this.panelElem && this.panelElem.style.display === "block") {
         this.render();
       }
       return;
     }
 
+    const currentBmKey = this._getCurrentBasemapKey();
+    const prevBmKey = this._lastKnownBasemapKey;
+    if (prevBmKey && currentBmKey && currentBmKey !== prevBmKey) {
+      // Si el usuario cambió el mapa base desde el menú lateral, actualizar el lado que apuntaba al mapa base activo previo
+      const prevVal = `basemap:${prevBmKey}`;
+      const newVal = `basemap:${currentBmKey}`;
+      if (this.leftTarget === prevVal && this.rightTarget !== newVal) {
+        this.leftTarget = newVal;
+      } else if (this.rightTarget === prevVal && this.leftTarget !== newVal) {
+        this.rightTarget = newVal;
+      }
+    }
+    this._lastKnownBasemapKey = currentBmKey;
+    this._lastSig = this._getActiveSignature();
+
     if (this.isActive) {
       const validValues = new Set([
         ...this.getActiveLayerOptions().map((o) => o.value),
         ...this.getBasemapOptions().map((o) => o.value),
       ]);
-      if (!validValues.has(this.leftTarget) || !validValues.has(this.rightTarget)) {
+      if (!validValues.has(this.leftTarget) || !validValues.has(this.rightTarget) || this.leftTarget === this.rightTarget) {
         this.deactivate();
       } else {
         this._applySwipeVisuals();
@@ -602,7 +635,12 @@ class LayerSwipe {
    */
   deactivate() {
     this.isActive = false;
+    if (this._layersChangedTimer) {
+      clearTimeout(this._layersChangedTimer);
+      this._layersChangedTimer = null;
+    }
     this._clearSwipeVisuals();
+    this._isApplyingVisuals = false;
     this._syncButtonState();
     if (this.panelElem && this.panelElem.style.display === "block") {
       this.render();
@@ -704,6 +742,7 @@ class LayerSwipe {
       minNativeZoom: zoomCfg.nativeMin ?? zoomCfg.min ?? 3,
       maxNativeZoom: zoomCfg.nativeMax ?? zoomCfg.max ?? 21,
     });
+    tile._isSwipeTempLayer = true;
 
     tile.addTo(window.mapa);
     this._tempBasemaps.push({ tile, paneName });
@@ -711,86 +750,101 @@ class LayerSwipe {
   }
 
   _clearSwipeVisuals() {
-    this._clippedElements.forEach((entry) => {
-      if (entry && entry.element) {
-        entry.element.style.clip = "";
-      }
-    });
-    this._clippedElements = [];
-
-    this._tempBasemaps.forEach(({ tile, paneName }) => {
-      try {
-        if (window.mapa && tile && window.mapa.hasLayer(tile)) {
-          window.mapa.removeLayer(tile);
+    const prevApplying = this._isApplyingVisuals;
+    this._isApplyingVisuals = true;
+    try {
+      this._clippedElements.forEach((entry) => {
+        if (entry && entry.element) {
+          entry.element.style.clip = "";
         }
-        const p = window.mapa && window.mapa.getPane(paneName);
-        if (p) p.style.clip = "";
-      } catch (e) {}
-    });
-    this._tempBasemaps = [];
+      });
+      this._clippedElements = [];
 
-    if (this.dividerElem && this.dividerElem.parentNode) {
-      this.dividerElem.remove();
-    }
-    this.dividerElem = null;
+      this._tempBasemaps.forEach(({ tile, paneName }) => {
+        try {
+          if (window.mapa && tile && window.mapa.hasLayer(tile)) {
+            window.mapa.removeLayer(tile);
+          }
+          const p = window.mapa && window.mapa.getPane(paneName);
+          if (p) p.style.clip = "";
+        } catch (e) {}
+      });
+      this._tempBasemaps = [];
 
-    if (this.floatingPillElem && this.floatingPillElem.parentNode) {
-      this.floatingPillElem.remove();
-    }
-    this.floatingPillElem = null;
+      if (this.dividerElem && this.dividerElem.parentNode) {
+        this.dividerElem.remove();
+      }
+      this.dividerElem = null;
 
-    if (this._isDragging) {
-      this._handlePointerUp();
+      if (this.floatingPillElem && this.floatingPillElem.parentNode) {
+        this.floatingPillElem.remove();
+      }
+      this.floatingPillElem = null;
+
+      if (this._isDragging) {
+        this._handlePointerUp();
+      }
+    } finally {
+      this._isApplyingVisuals = prevApplying;
     }
   }
 
   _applySwipeVisuals() {
-    this._clearSwipeVisuals();
-    if (!this.isActive || !window.mapa) return;
+    if (this._layersChangedTimer) {
+      clearTimeout(this._layersChangedTimer);
+      this._layersChangedTimer = null;
+    }
+    this._isApplyingVisuals = true;
+    try {
+      this._clearSwipeVisuals();
+      if (!this.isActive || !window.mapa) return;
 
-    const sideA = this._parseTarget(this.leftTarget);
-    const sideB = this._parseTarget(this.rightTarget);
-    if (!sideA || !sideB || sideA.raw === sideB.raw) return;
+      const sideA = this._parseTarget(this.leftTarget);
+      const sideB = this._parseTarget(this.rightTarget);
+      if (!sideA || !sideB || sideA.raw === sideB.raw) return;
 
-    const currentKey = this._getCurrentBasemapKey();
+      const currentKey = this._getCurrentBasemapKey();
 
-    const setupSide = (target, sideTag, otherTarget) => {
-      if (target.kind === "layer") {
-        const paneEl = this._resolveLayerPane(target.key);
-        if (paneEl) {
-          this._clippedElements.push({ side: sideTag, element: paneEl });
-        }
-        return;
-      }
-
-      const isCurrentBasemap = target.key === "__current__" || (currentKey && target.key === currentKey);
-      if (isCurrentBasemap) {
-        // Si se compara con una capa, el mapa base activo queda sin recortar debajo de la capa.
-        // Si se compara contra otro mapa base, recortamos tilePane a este lado.
-        if (otherTarget.kind === "basemap") {
-          const tilePane = window.mapa.getPane("tilePane");
-          if (tilePane) {
-            this._clippedElements.push({ side: sideTag, element: tilePane });
+      const setupSide = (target, sideTag, otherTarget) => {
+        if (target.kind === "layer") {
+          const paneEl = this._resolveLayerPane(target.key);
+          if (paneEl) {
+            this._clippedElements.push({ side: sideTag, element: paneEl });
           }
+          return;
         }
-        return;
-      }
 
-      // Mapa base alternativo (ej. comparado contra el mapa base activo en Mapa base <-> Mapa base)
-      const paneName = sideTag === "A" ? "swipe-basemap-left" : "swipe-basemap-right";
-      const zIdx = otherTarget.kind === "layer" ? 390 : (sideTag === "A" ? 204 : 205);
-      const bmPane = this._createTempBasemap(target.key, paneName, zIdx);
-      if (bmPane) {
-        this._clippedElements.push({ side: sideTag, element: bmPane });
-      }
-    };
+        const isCurrentBasemap = target.key === "__current__" || (currentKey && target.key === currentKey);
+        if (isCurrentBasemap) {
+          // Si se compara con una capa, el mapa base activo queda sin recortar debajo de la capa.
+          // Si se compara contra otro mapa base, recortamos tilePane a este lado.
+          if (otherTarget.kind === "basemap") {
+            const tilePane = window.mapa.getPane("tilePane");
+            if (tilePane) {
+              this._clippedElements.push({ side: sideTag, element: tilePane });
+            }
+          }
+          return;
+        }
 
-    setupSide(sideA, "A", sideB);
-    setupSide(sideB, "B", sideA);
+        // Mapa base alternativo (ej. comparado contra el mapa base activo en Mapa base <-> Mapa base)
+        const paneName = sideTag === "A" ? "swipe-basemap-left" : "swipe-basemap-right";
+        const zIdx = otherTarget.kind === "layer" ? 390 : (sideTag === "A" ? 204 : 205);
+        const bmPane = this._createTempBasemap(target.key, paneName, zIdx);
+        if (bmPane) {
+          this._clippedElements.push({ side: sideTag, element: bmPane });
+        }
+      };
 
-    this._createDivider(sideA, sideB);
-    this._createFloatingPill(sideA, sideB);
-    this._updateClip();
+      setupSide(sideA, "A", sideB);
+      setupSide(sideB, "B", sideA);
+
+      this._createDivider(sideA, sideB);
+      this._createFloatingPill(sideA, sideB);
+      this._updateClip();
+    } finally {
+      this._isApplyingVisuals = false;
+    }
   }
 
   _createDivider(sideA, sideB) {
