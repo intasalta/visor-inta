@@ -7,7 +7,9 @@
 - **Layer & place search:** Quick text filter inside the layer panel and top place-name search bar with an aligned dropdown results list.
 
 ### 2. Data Query & Attribute Search
-- **Map identification:** Query attributes by clicking directly on the map or using a drawn geometry as a spatial filter (compatible with WMS/WFS layers, clipped layers, and local files).
+- **Map identification (Smart popup):** Query attributes by clicking directly on the map or using a drawn geometry as a spatial filter (compatible with WMS/WFS layers, clipped layers, and local files). Displays results in a clean card layout with layer pagination, formatted decimals, hidden empty fields, one-click clipboard copy, and an inline **Metadata** viewer linked to GeoNode.
+- **Automatic raster legend decoding & GeoNode attribute labels:** Automatically translates raw numeric pixel values on raster layers (crops, wetlands, climate, etc.) against the server's SLD/legend (`GetLegendGraphic` / `GetStyles`) with color swatches, and fetches human-readable field labels, display order, and visibility from GeoNode API v2.
+- **Integrated layer metadata:** Quick **`ℹ️ Metadata`** button available in the layer menu, **Active Layers** panel, and feature popup to view abstract, date, author/source, and jump to the full GeoNode metadata page.
 - **Utilities — Quick Report ("What's here / in my parcel?"):** Collapsible menu in the left toolbar grouping citizen-friendly tools. Click any point or draw/select a polygon to get administrative location, coordinates (DMS & Decimal), area in hectares, a combined summary of all active overlapping layers, copyable report text, shareable link, and direct Google Maps directions.
 - **Utilities — Share map / point:** Shareable link generator preserving view, zoom, active layers, and an optional labeled marker, with one-click clipboard copy, WhatsApp sharing, and a locally generated downloadable PNG QR code.
 - **Utilities — Field Measure (Touch / GPS):** Mobile-friendly measurement tool for calculating hectares, m², perimeter, and distances by tapping vertices on the map or capturing live device GPS coordinates.
@@ -31,4 +33,4 @@
 - **Quick screenshot & shareable link:** Instant PNG map capture and dynamic URL generation preserving center, zoom, and active layers.
 
 ### 6. Accessibility & Support
-- **Adaptive UI & help:** Visual accessibility options panel and built-in interactive user guide.
+- **Adaptive UI & help:** Visual accessibility options panel, updated built-in interactive user guide covering all viewer tools, and current viewer version badge inside **About**.
