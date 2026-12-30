@@ -3771,22 +3771,39 @@ function loadWmsTpl(objLayer) {
   }
 
   //Parse FeatureInfo to display into popup (if info is application/json)
-  async function parseFeatureInfoJSON(info, idTxt, title, wmsMeta) {
+  async function parseFeatureInfoJSON(info, title, wmsMeta) {
     info = JSON.parse(info);
     if (info.features.length > 0) {
-      let resolvedMeta = [];
-      let features = info.features;
-      if (typeof window.RasterLegendResolver !== "undefined" && wmsMeta) {
-        const enriched = await window.RasterLegendResolver.enrichFeatures(features, wmsMeta);
-        features = enriched.features;
-        resolvedMeta = enriched.resolvedMeta;
+      const [enriched, datasetMeta] = await Promise.all([
+        typeof window.RasterLegendResolver !== "undefined" && wmsMeta
+          ? window.RasterLegendResolver.enrichFeatures(info.features, wmsMeta)
+          : Promise.resolve({ features: info.features, resolvedMeta: [] }),
+        typeof window.GeoNodeMetadataService !== "undefined" && wmsMeta
+          ? window.GeoNodeMetadataService.getDatasetMeta(wmsMeta.wmsUrl, wmsMeta.layerName)
+          : Promise.resolve(null),
+      ]);
+
+      if (typeof window.GeoNodeMetadataService !== "undefined") {
+        return window.GeoNodeMetadataService.buildPopupCardHtml({
+          idTxt: popupInfo.length,
+          title,
+          features: enriched.features,
+          datasetMeta,
+          resolvedMetaList: enriched.resolvedMeta,
+          wmsUrl: wmsMeta ? wmsMeta.wmsUrl : "",
+          layerName: wmsMeta ? wmsMeta.layerName : "",
+          excludedFields: typeof templateFeatureInfoFieldException !== "undefined" ? templateFeatureInfoFieldException : [],
+        });
       }
+
+      let features = enriched.features;
+      let resolvedMeta = enriched.resolvedMeta;
+      const idTxt = popupInfo.length;
 
       var infoAux =
         '<div class="featureInfo" id="featureInfoPopup' + idTxt + '">';
       infoAux += '<div class="featureGroup">';
       infoAux += '<div style="/*padding:1em;*/" class="individualFeature">';
-      //infoAux += '<div style="padding:1em;overflow-y:scroll;max-height:200px" class="individualFeature">';
       infoAux +=
         '<h4 style="border-top:1px solid gray;text-decoration:underline;margin:1em 0">' +
         title +
@@ -3815,7 +3832,6 @@ function loadWmsTpl(objLayer) {
 
       infoAux += "</ul>";
       infoAux += "</div></div></div>";
-      //infoAux += '</div></div>Descargar como: <a href="javascript:;" onclick="getFeatureInfoAsCSV(\'featureInfoPopupUL' + idTxt + '\')">csv</a> | <a href="javascript:;" onclick="getFeatureInfoAsXLS(\'featureInfoPopupUL' + idTxt + '\')">xls</a></div>';
 
       return infoAux;
     }
@@ -3841,7 +3857,6 @@ function loadWmsTpl(objLayer) {
             objLayer.capa.nombre;
           infoParsed = await parseFeatureInfoJSON(
             info,
-            popupInfo.length,
             this.options.title,
             {
               wmsUrl: this._url,
@@ -3854,17 +3869,15 @@ function loadWmsTpl(objLayer) {
           return;
         }
         if (infoParsed != "") {
-          // check if info has any content, if so shows popup
-          var popupContent = $(".leaflet-popup").html();
-          popupInfo.push(infoParsed); //First info for popup
+          popupInfo.push(infoParsed);
         }
         if (popupInfo.length > 0) {
           popupInfoToPaginate = popupInfo.slice();
           latlngTmp = latlng;
           this._map.openPopup(
-            paginateFeatureInfo(popupInfo, 0, false, true),
+            paginateFeatureInfo(popupInfo, 0, false, popupInfo.length > 1),
             latlng,
-          ); //Show all info
+          );
           popupInfoPage = 0;
         }
         return;
@@ -3951,38 +3964,27 @@ function loadMapaBaseBingTpl(bingKey, layer, attribution) {
 
 //Paginate FeatureInfo into popup
 function paginateFeatureInfo(infoArray, actualPage, hasPrev, hasNext) {
-  var infoStr = infoArray.join("");
-  if (infoArray.length > 1) {
-    for (var i = 0; i < infoArray.length; i++) {
-      if (i == actualPage) {
-        var sAux = "";
-        if (hasPrev == true) {
-          sAux +=
-            '<a href="javascript:;" onClick="changePopupPage(\'prev\')" id="popupPageSeekerPrev"><i class="fas fa-arrow-left"></i> capa ant.</a>';
-        }
-        if (hasNext == true) {
-          sAux +=
-            '<a href="javascript:;" onClick="changePopupPage(\'next\')" id="popupPageSeekerNext">capa sig.<i class="fas fa-arrow-right"></i></a>';
-        }
-        infoStr = infoStr.replace(
-          '<div class="featureInfo" id="featureInfoPopup' + i + '">',
-          '<div id="popupPageSeeker">' +
-          sAux +
-          '</div><div class="featureInfo" id="featureInfoPopup' +
-          i +
-          '">',
-        );
-      } else {
-        infoStr = infoStr.replace(
-          '<div class="featureInfo" id="featureInfoPopup' + i + '">',
-          '<div class="featureInfo" style="display:none" id="featureInfoPopup' +
-          i +
-          '">',
-        );
-      }
-    }
-  }
-  return infoStr;
+  if (!Array.isArray(infoArray) || infoArray.length === 0) return "";
+  if (infoArray.length === 1) return infoArray[0];
+
+  const prevDisabled = actualPage <= 0 ? " disabled" : "";
+  const nextDisabled = actualPage >= infoArray.length - 1 ? " disabled" : "";
+
+  const headerBar =
+    `<div id="popupPageSeeker">` +
+    `<a href="javascript:;" onClick="changePopupPage('prev')" id="popupPageSeekerPrev" class="fi-page-btn${prevDisabled}"><i class="fas fa-chevron-left"></i> Anterior</a>` +
+    `<span class="fi-page-indicator">${actualPage + 1} / ${infoArray.length}</span>` +
+    `<a href="javascript:;" onClick="changePopupPage('next')" id="popupPageSeekerNext" class="fi-page-btn${nextDisabled}">Siguiente <i class="fas fa-chevron-right"></i></a>` +
+    `</div>`;
+
+  const pages = infoArray
+    .map((itemHtml, idx) => {
+      const vis = idx === actualPage ? "block" : "none";
+      return `<div class="fi-page-item" style="display:${vis};">${itemHtml}</div>`;
+    })
+    .join("");
+
+  return headerBar + pages;
 }
 
 function changePopupPage(changeType) {
