@@ -93,6 +93,20 @@ function buildGeoNodeMetadataUrl(capa) {
   return `${base}/datasets/${capa.nombre}/metadata_detail`;
 }
 
+window.openLayerMetadataModal = function (el) {
+  if (!el) return;
+  const wmsUrl = el.getAttribute("data-wms") || "";
+  const layerName = el.getAttribute("data-layer") || "";
+  const title = el.getAttribute("data-title") || layerName;
+
+  if (typeof window.GeoNodeMetadataService !== "undefined" && wmsUrl && layerName) {
+    window.GeoNodeMetadataService.openMetadataModal({ wmsUrl, layerName, title });
+    return;
+  }
+  const url = buildGeoNodeMetadataUrl({ host: wmsUrl, nombre: layerName, titulo: title });
+  if (url) window.open(url, "_blank");
+};
+
 function checkGeoNodeLayerType(capa, callback) {
   const base = capa.host
     .replace(/\/geoserver\/wms.*$/i, "")
@@ -708,30 +722,21 @@ class ImpresorItemHTML extends Impresor {
 
 
     // ---- BOTÓN INFO METADATOS ----
-    // ---- BOTÓN INFO METADATOS ----
     const btn_info = document.createElement("div");
     btn_info.className = "layer-info";
     btn_info.style = "align-self: center; margin: 0 8px; cursor: pointer;";
+    const capaRef = item.capa || item.layer || item;
+    btn_info.setAttribute("data-wms", (capaRef && capaRef.host) || "");
+    btn_info.setAttribute("data-layer", (capaRef && capaRef.nombre) || item.nombre || "");
+    btn_info.setAttribute("data-title", (capaRef && capaRef.titulo) || item.titulo || item.nombre || "");
+    btn_info.setAttribute(
+      "onclick",
+      "event.stopPropagation(); window.openLayerMetadataModal && window.openLayerMetadataModal(this);"
+    );
 
     const btn_info_icon = document.createElement("i");
     btn_info_icon.classList = "fa fa-circle-info";
     btn_info_icon.title = "Ver metadatos de la capa";
-
-    btn_info.onclick = (e) => {
-      e.stopPropagation();
-
-      const capaRef = item.capa || item.layer || item;
-      if (typeof window.GeoNodeMetadataService !== "undefined" && capaRef && capaRef.host && capaRef.nombre) {
-        window.GeoNodeMetadataService.openMetadataModal({
-          wmsUrl: capaRef.host,
-          layerName: capaRef.nombre,
-          title: capaRef.titulo || item.titulo || capaRef.nombre,
-        });
-        return;
-      }
-      const url = buildGeoNodeMetadataUrl(capaRef);
-      if (url) window.open(url, "_blank");
-    };
 
     btn_info.appendChild(btn_info_icon);
 
