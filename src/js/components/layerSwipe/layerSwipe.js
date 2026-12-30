@@ -138,6 +138,13 @@ class LayerSwipe {
   }
 
   _onLayersChanged() {
+    if (this._suppressLayersChangedUntil && Date.now() < this._suppressLayersChangedUntil) {
+      if (this.panelElem && this.panelElem.style.display === "block") {
+        this.render();
+      }
+      return;
+    }
+
     if (this.isActive) {
       const validValues = new Set([
         ...this.getActiveLayerOptions().map((o) => o.value),
@@ -203,38 +210,43 @@ class LayerSwipe {
     }
     const sel = typeof selectedBasemap !== "undefined" ? selectedBasemap : window.selectedBasemap;
     if (sel) return typeof sel === "string" ? sel : (sel.nombre || "");
-    return "";
+    const configs = this._getBasemapConfigs();
+    const defCfg = configs.find((c) => c && c.selected) || configs[0];
+    return defCfg ? defCfg.nombre : "";
   }
 
   getBasemapOptions() {
     const configs = this._getBasemapConfigs();
     const currentKey = this._getCurrentBasemapKey();
-    const currentCfg = configs.find((c) => c.nombre === currentKey);
-    const currentTitle = currentCfg ? currentCfg.titulo : "Actual";
-
-    const list = [
-      {
-        value: "basemap:__current__",
-        key: "__current__",
-        label: `Mapa base actual (${currentTitle})`,
-        config: currentCfg || null,
-      },
-    ];
+    const list = [];
 
     configs.forEach((cfg) => {
       if (!cfg || !cfg.nombre) return;
+      const baseTitle = cfg.titulo || cfg.nombre;
+      const isCurrent = cfg.nombre === currentKey;
       list.push({
         value: `basemap:${cfg.nombre}`,
         key: cfg.nombre,
-        label: cfg.titulo || cfg.nombre,
+        title: baseTitle,
+        isCurrent,
+        label: isCurrent ? `${baseTitle} (Activo)` : baseTitle,
         config: cfg,
       });
     });
 
+    // Ordenar dejando primero el mapa base activo para facilitar su selección
+    list.sort((a, b) => (a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1));
     return list;
   }
 
   _pickDefaultTargets(activeOpts, basemapOpts) {
+    const currentKey = this._getCurrentBasemapKey();
+    const currentBmValue = currentKey ? `basemap:${currentKey}` : (basemapOpts[0] ? basemapOpts[0].value : "");
+
+    // Normalizar legado si existiera "__current__"
+    if (this.leftTarget === "basemap:__current__") this.leftTarget = currentBmValue;
+    if (this.rightTarget === "basemap:__current__") this.rightTarget = currentBmValue;
+
     const valid = new Set([
       ...activeOpts.map((o) => o.value),
       ...basemapOpts.map((o) => o.value),
@@ -249,12 +261,11 @@ class LayerSwipe {
       this.rightTarget = activeOpts[1].value;
     } else if (activeOpts.length === 1) {
       this.leftTarget = activeOpts[0].value;
-      this.rightTarget = "basemap:__current__";
+      this.rightTarget = currentBmValue;
     } else {
-      this.leftTarget = "basemap:__current__";
-      const currentKey = this._getCurrentBasemapKey();
-      const alt = basemapOpts.find((b) => b.key !== "__current__" && b.key !== currentKey);
-      this.rightTarget = alt ? alt.value : (basemapOpts[1] ? basemapOpts[1].value : "basemap:__current__");
+      this.leftTarget = currentBmValue;
+      const alt = basemapOpts.find((b) => !b.isCurrent) || basemapOpts[1] || basemapOpts[0];
+      this.rightTarget = alt ? alt.value : currentBmValue;
     }
   }
 
@@ -306,14 +317,14 @@ class LayerSwipe {
       bannerHtml = `
         <div class="swipe-info-banner warning">
           <i class="fa-solid fa-circle-info"></i>
-          No hay capas temáticas activas. Podés comparar <strong>Mapas base</strong> entre sí o activar capas en el menú de Capas para comparar <strong>Capa ↔ Mapa base</strong> o <strong>Capa ↔ Capa</strong>.
+          Sin capas temáticas activas: compará <strong>Mapas base</strong> entre sí (el activo figura primero y al elegir otro se sincroniza en el visor).
         </div>
       `;
     } else if (activeOpts.length === 1) {
       bannerHtml = `
         <div class="swipe-info-banner">
           <i class="fa-solid fa-circle-info"></i>
-          1 capa activa detectada. Podés compararla contra el <strong>Mapa base</strong> o activar una segunda capa para comparar <strong>Capa ↔ Capa</strong>.
+          1 capa activa. Comparala contra el <strong>Mapa base (Activo)</strong> u otro mapa base (se activará automáticamente), o encendé otra capa.
         </div>
       `;
     } else {
@@ -433,6 +444,7 @@ class LayerSwipe {
           if (this.leftTarget === this.rightTarget) {
             this.deactivate();
           } else {
+            this._ensureActiveBasemapSynced();
             this._applySwipeVisuals();
           }
         }
@@ -447,6 +459,7 @@ class LayerSwipe {
           if (this.leftTarget === this.rightTarget) {
             this.deactivate();
           } else {
+            this._ensureActiveBasemapSynced();
             this._applySwipeVisuals();
           }
         }
@@ -461,6 +474,7 @@ class LayerSwipe {
         this.leftTarget = this.rightTarget;
         this.rightTarget = tmp;
         if (this.isActive) {
+          this._ensureActiveBasemapSynced();
           this._applySwipeVisuals();
         }
         this.render();
@@ -501,6 +515,72 @@ class LayerSwipe {
   }
 
   /**
+   * Activa un mapa base en el visor usando gestorMenu para mantener sincronizado el selector y tilePane.
+   */
+  _activateBasemapInViewer(basemapKey) {
+    if (!basemapKey || basemapKey === "__current__") return false;
+    const currentKey = this._getCurrentBasemapKey();
+    if (currentKey === basemapKey) return false;
+
+    const gm = typeof gestorMenu !== "undefined" ? gestorMenu : window.gestorMenu;
+    if (!gm || !gm.items) return false;
+
+    let targetId = null;
+    if (typeof gm.getLayerIdByName === "function") {
+      targetId = gm.getLayerIdByName(basemapKey);
+    }
+    if (!targetId && gm.items.mapasbase && gm.items.mapasbase.itemsComposite) {
+      for (const k in gm.items.mapasbase.itemsComposite) {
+        const it = gm.items.mapasbase.itemsComposite[k];
+        if (it && (it.nombre === basemapKey || (it.capa && it.capa.nombre === basemapKey))) {
+          targetId = typeof it.getId === "function" ? it.getId() : null;
+          break;
+        }
+      }
+    }
+
+    if (targetId && typeof gm.muestraCapa === "function") {
+      this._suppressLayersChangedUntil = Date.now() + 600;
+      gm.muestraCapa(targetId);
+      this._lastSig = this._getActiveSignature();
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Garantiza que si se compara contra un mapa base no activo, pase a activarse en el visor.
+   * En modo Mapa base <-> Mapa base, si ninguno es el activo, activa el del lado Izquierdo/Arriba.
+   */
+  _ensureActiveBasemapSynced() {
+    const sideA = this._parseTarget(this.leftTarget);
+    const sideB = this._parseTarget(this.rightTarget);
+    if (!sideA || !sideB) return;
+
+    const currentKey = this._getCurrentBasemapKey();
+
+    if (sideA.kind === "layer" && sideB.kind === "basemap") {
+      if (sideB.key !== "__current__" && sideB.key !== currentKey) {
+        this._activateBasemapInViewer(sideB.key);
+      }
+      return;
+    }
+
+    if (sideB.kind === "layer" && sideA.kind === "basemap") {
+      if (sideA.key !== "__current__" && sideA.key !== currentKey) {
+        this._activateBasemapInViewer(sideA.key);
+      }
+      return;
+    }
+
+    if (sideA.kind === "basemap" && sideB.kind === "basemap") {
+      if (sideA.key !== "__current__" && sideB.key !== "__current__" && sideA.key !== currentKey && sideB.key !== currentKey) {
+        this._activateBasemapInViewer(sideA.key);
+      }
+    }
+  }
+
+  /**
    * Activa la cortina deslizante sobre el mapa.
    */
   activate() {
@@ -511,6 +591,7 @@ class LayerSwipe {
     }
 
     this.isActive = true;
+    this._ensureActiveBasemapSynced();
     this._syncButtonState();
     this._applySwipeVisuals();
     this.render();
@@ -555,7 +636,7 @@ class LayerSwipe {
       return opt ? opt.label : target.key;
     }
     const bm = this.getBasemapOptions().find((o) => o.key === target.key);
-    return bm ? bm.label : target.key;
+    return bm ? (bm.title || bm.label) : target.key;
   }
 
   /**
@@ -671,6 +752,8 @@ class LayerSwipe {
     const sideB = this._parseTarget(this.rightTarget);
     if (!sideA || !sideB || sideA.raw === sideB.raw) return;
 
+    const currentKey = this._getCurrentBasemapKey();
+
     const setupSide = (target, sideTag, otherTarget) => {
       if (target.kind === "layer") {
         const paneEl = this._resolveLayerPane(target.key);
@@ -680,8 +763,9 @@ class LayerSwipe {
         return;
       }
 
-      if (target.key === "__current__") {
-        // Si se compara con una capa, el mapa base actual queda sin recortar debajo de la capa.
+      const isCurrentBasemap = target.key === "__current__" || (currentKey && target.key === currentKey);
+      if (isCurrentBasemap) {
+        // Si se compara con una capa, el mapa base activo queda sin recortar debajo de la capa.
         // Si se compara contra otro mapa base, recortamos tilePane a este lado.
         if (otherTarget.kind === "basemap") {
           const tilePane = window.mapa.getPane("tilePane");
@@ -692,10 +776,8 @@ class LayerSwipe {
         return;
       }
 
-      // Mapa base específico del catálogo
+      // Mapa base alternativo (ej. comparado contra el mapa base activo en Mapa base <-> Mapa base)
       const paneName = sideTag === "A" ? "swipe-basemap-left" : "swipe-basemap-right";
-      // Si el otro lado es una capa temática, el mapa base comparado se ubica por encima de otras capas no comparadas (390)
-      // Si ambos lados son mapas base, se ubica sobre tilePane (204/205) debajo de capas temáticas
       const zIdx = otherTarget.kind === "layer" ? 390 : (sideTag === "A" ? 204 : 205);
       const bmPane = this._createTempBasemap(target.key, paneName, zIdx);
       if (bmPane) {
