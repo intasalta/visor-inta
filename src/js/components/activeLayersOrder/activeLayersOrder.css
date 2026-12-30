@@ -456,6 +456,15 @@
   color: var(--primary-color, #157DB9);
 }
 
+.alo-action-btn.info-meta-btn {
+  color: #475569;
+}
+
+.alo-action-btn.info-meta-btn:hover {
+  background: #e0f2fe;
+  color: var(--primary-color, #157DB9);
+}
+
 .alo-action-btn.legend-btn:hover {
   background: #fef2f2;
   color: #8b0000;

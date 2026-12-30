@@ -429,27 +429,21 @@ class QuickReportTool {
 
       if (!resp.ok) return [];
       const text = await resp.text();
-      const parsed = this._parseFeatureInfoText(text);
-      if (parsed.length === 0) return [];
+      const rawObjects = this._parseFeatureInfoObjects(text);
+      if (rawObjects.length === 0) return [];
 
-      if (typeof window.RasterLegendResolver !== "undefined") {
-        const wmsMeta = {
-          wmsUrl: src._url,
-          layerName: wmsLayerName,
-          style: src.options ? src.options.styles : "",
-        };
-        return await Promise.all(
-          parsed.map((kvList) => window.RasterLegendResolver.enrichKeyValueList(kvList, wmsMeta)),
-        );
-      }
-
-      return parsed;
+      return await this._formatRawFeaturesWithMeta(
+        rawObjects,
+        src._url,
+        wmsLayerName,
+        src.options ? src.options.styles : "",
+      );
     } catch (err) {
       return [];
     }
   }
 
-  _parseFeatureInfoText(text) {
+  _parseFeatureInfoObjects(text) {
     const trimmed = (text || "").trim();
     if (!trimmed) return [];
     const list = [];
@@ -459,8 +453,8 @@ class QuickReportTool {
         const json = JSON.parse(trimmed);
         const feats = Array.isArray(json) ? json : (json.features || []);
         feats.forEach((f) => {
-          const cleaned = this._cleanProperties(f && f.properties ? f.properties : f);
-          if (cleaned.length > 0) list.push(cleaned);
+          const obj = f && f.properties ? f.properties : f;
+          if (obj && typeof obj === "object") list.push(obj);
         });
         return list;
       } catch (e) {}
@@ -476,13 +470,49 @@ class QuickReportTool {
           for (let j = 0; j < attrs.length; j++) {
             obj[attrs[j].name] = attrs[j].value;
           }
-          const cleaned = this._cleanProperties(obj);
-          if (cleaned.length > 0) list.push(cleaned);
+          if (Object.keys(obj).length > 0) list.push(obj);
         }
       } catch (e) {}
     }
 
     return list;
+  }
+
+  async _formatRawFeaturesWithMeta(rawObjects, wmsUrl, wmsLayerName, style) {
+    if (!Array.isArray(rawObjects) || rawObjects.length === 0) return [];
+
+    if (typeof window.GeoNodeMetadataService !== "undefined") {
+      const dummyFeatures = rawObjects.map((props) => ({ properties: props }));
+      const [enriched, datasetMeta] = await Promise.all([
+        typeof window.RasterLegendResolver !== "undefined"
+          ? window.RasterLegendResolver.enrichFeatures(dummyFeatures, {
+              wmsUrl,
+              layerName: wmsLayerName,
+              style,
+            })
+          : Promise.resolve({ features: dummyFeatures, resolvedMeta: [] }),
+        window.GeoNodeMetadataService.getDatasetMeta(wmsUrl, wmsLayerName),
+      ]);
+
+      return enriched.features
+        .map((f, idx) => {
+          const entries = window.GeoNodeMetadataService.formatAttributeEntries(
+            f.properties,
+            datasetMeta,
+            enriched.resolvedMeta[idx] || {},
+          );
+          return entries.slice(0, 8).map((e) => ({
+            key: e.label,
+            value: e.plainValue,
+            swatchColor: e.swatchColor || "",
+          }));
+        })
+        .filter((arr) => arr.length > 0);
+    }
+
+    return rawObjects
+      .map((obj) => this._cleanProperties(obj))
+      .filter((arr) => arr.length > 0);
   }
 
   _queryLocalVectorAtPoint(layerName, lat, lng) {
@@ -818,19 +848,25 @@ class QuickReportTool {
       if (!text.trim().startsWith("{")) return [];
       const json = JSON.parse(text);
       const feats = json && Array.isArray(json.features) ? json.features : [];
-      const matched = [];
+      const matchedRaw = [];
 
       feats.forEach((f) => {
         if (!f || !f.geometry) return;
         try {
           if (typeof turf === "undefined" || turf.booleanIntersects(f, polyGeoJSON)) {
-            const cleaned = this._cleanProperties(f.properties);
-            if (cleaned.length > 0) matched.push(cleaned);
+            if (f.properties && typeof f.properties === "object") {
+              matchedRaw.push(f.properties);
+            }
           }
         } catch (e) {}
       });
 
-      return matched;
+      return await this._formatRawFeaturesWithMeta(
+        matchedRaw,
+        lyr._source._url,
+        typeName,
+        lyr._source.options ? lyr._source.options.styles : "",
+      );
     } catch (e) {
       return [];
     }

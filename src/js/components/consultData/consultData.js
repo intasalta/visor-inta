@@ -282,7 +282,7 @@ function createWmsLayer(objLayer) {
 
 
 /**
- * Processes WMS GetFeatureInfo responses, resolving raster numeric codes from SLD/legend when available.
+ * Processes WMS GetFeatureInfo responses, resolving raster numeric codes and GeoNode attribute labels.
  * @private
  */
 async function handleWmsShowFeatureInfo(source, latlng, info, tableLayerName, wmsLayerName) {
@@ -306,7 +306,6 @@ async function handleWmsShowFeatureInfo(source, latlng, info, tableLayerName, wm
         if (info.trim().startsWith("{") || info.trim().startsWith("[")) {
           infoParsed = await parseFeatureInfoJSONAsync(
             info,
-            popupInfo.length,
             source.options.title,
             wmsMeta
           );
@@ -337,32 +336,43 @@ async function handleWmsShowFeatureInfo(source, latlng, info, tableLayerName, wm
     if (popupInfo.length > 0) {
       popupInfoToPaginate = [...popupInfo];
       latlngTmp = latlng;
-      source._map.openPopup(paginateFeatureInfo(popupInfo, 0, false, true), latlng);
+      source._map.openPopup(
+        paginateFeatureInfo(popupInfo, 0, false, popupInfo.length > 1),
+        latlng
+      );
       popupInfoPage = 0;
     }
   } else {
     let parsedJson = JSON.parse(info);
-    if (
-      parsedJson &&
-      Array.isArray(parsedJson.features) &&
-      typeof window.RasterLegendResolver !== "undefined"
-    ) {
-      const enriched = await window.RasterLegendResolver.enrichFeatures(parsedJson.features, wmsMeta);
+    if (parsedJson && Array.isArray(parsedJson.features)) {
+      const [enriched, datasetMeta] = await Promise.all([
+        typeof window.RasterLegendResolver !== "undefined"
+          ? window.RasterLegendResolver.enrichFeatures(parsedJson.features, wmsMeta)
+          : Promise.resolve({ features: parsedJson.features, resolvedMeta: [] }),
+        typeof window.GeoNodeMetadataService !== "undefined"
+          ? window.GeoNodeMetadataService.getDatasetMeta(wmsMeta.wmsUrl, wmsMeta.layerName)
+          : Promise.resolve(null),
+      ]);
       if ((window._consultClickSeq || 0) !== clickSeq) return;
       parsedJson = {
         ...parsedJson,
         features: enriched.features.map((feat, idx) => {
           const meta = enriched.resolvedMeta[idx] || {};
-          if (!feat || !feat.properties || Object.keys(meta).length === 0) return feat;
-          const nextProps = {};
-          Object.keys(feat.properties).forEach((k) => {
-            if (meta[k]) {
-              nextProps[meta[k].fieldLabel] = window.RasterLegendResolver.formatPlainText(meta[k]);
-            } else {
-              nextProps[k] = feat.properties[k];
-            }
-          });
-          return { ...feat, properties: nextProps };
+          if (!feat || !feat.properties) return feat;
+          if (typeof window.GeoNodeMetadataService !== "undefined") {
+            const entries = window.GeoNodeMetadataService.formatAttributeEntries(
+              feat.properties,
+              datasetMeta,
+              meta,
+              typeof templateFeatureInfoFieldException !== "undefined" ? templateFeatureInfoFieldException : []
+            );
+            const nextProps = {};
+            entries.forEach((e) => {
+              nextProps[e.label] = e.plainValue;
+            });
+            return { ...feat, properties: nextProps };
+          }
+          return feat;
         }),
       };
     }
@@ -372,9 +382,9 @@ async function handleWmsShowFeatureInfo(source, latlng, info, tableLayerName, wm
 }
 
 /**
- * Parses the JSON feature info asynchronously and enriches raster values using SLD/GetLegendGraphic.
+ * Parses JSON feature info asynchronously and enriches raster values + GeoNode attribute labels.
  */
-async function parseFeatureInfoJSONAsync(info, idTxt, title, wmsMeta) {
+async function parseFeatureInfoJSONAsync(info, title, wmsMeta) {
   if (info.includes("Either no layer was queryable, or no layers were specified using QUERY_LAYERS")) {
     return "LayerNotQueryable";
   }
@@ -389,14 +399,22 @@ async function parseFeatureInfoJSONAsync(info, idTxt, title, wmsMeta) {
   }
 
   if (parsed.features && parsed.features.length > 0) {
-    let resolvedMeta = [];
-    let featuresToRender = parsed.features;
-    if (typeof window.RasterLegendResolver !== "undefined" && wmsMeta) {
-      const enriched = await window.RasterLegendResolver.enrichFeatures(parsed.features, wmsMeta);
-      featuresToRender = enriched.features;
-      resolvedMeta = enriched.resolvedMeta;
-    }
-    return createFeatureInfoHTML(featuresToRender, idTxt, title, resolvedMeta);
+    const [enriched, datasetMeta] = await Promise.all([
+      typeof window.RasterLegendResolver !== "undefined" && wmsMeta
+        ? window.RasterLegendResolver.enrichFeatures(parsed.features, wmsMeta)
+        : Promise.resolve({ features: parsed.features, resolvedMeta: [] }),
+      typeof window.GeoNodeMetadataService !== "undefined" && wmsMeta
+        ? window.GeoNodeMetadataService.getDatasetMeta(wmsMeta.wmsUrl, wmsMeta.layerName)
+        : Promise.resolve(null),
+    ]);
+    return createFeatureInfoHTML(
+      enriched.features,
+      popupInfo.length,
+      title,
+      enriched.resolvedMeta,
+      datasetMeta,
+      wmsMeta
+    );
   }
 
   return "";
@@ -487,7 +505,20 @@ function parseFeatureInfoJSON(info, idTxt, title) {
  * @returns {string} HTML string for the popup.
  * @private
  */
-function createFeatureInfoHTML(features, idTxt, title, resolvedMeta = []) {
+function createFeatureInfoHTML(features, idTxt, title, resolvedMeta = [], datasetMeta = null, wmsMeta = null) {
+  if (typeof window.GeoNodeMetadataService !== "undefined") {
+    return window.GeoNodeMetadataService.buildPopupCardHtml({
+      idTxt,
+      title,
+      features,
+      datasetMeta,
+      resolvedMetaList: resolvedMeta,
+      wmsUrl: wmsMeta ? wmsMeta.wmsUrl : "",
+      layerName: wmsMeta ? wmsMeta.layerName : "",
+      excludedFields: typeof templateFeatureInfoFieldException !== "undefined" ? templateFeatureInfoFieldException : [],
+    });
+  }
+
   let infoAux = '<div class="featureInfo" id="featureInfoPopup' + idTxt + '">';
   infoAux += '<div class="featureGroup">';
   infoAux += '<div style="/*padding:1em*/" class="individualFeature">';

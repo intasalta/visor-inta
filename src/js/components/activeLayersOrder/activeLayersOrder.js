@@ -720,6 +720,9 @@ class ActiveLayersOrder {
                 </div>
               </div>
               <div class="alo-item-actions">
+                <button class="alo-action-btn info-meta-btn" data-layer="${safeLayerAttr}" title="Ver metadatos de la capa">
+                  <i class="fa-solid fa-circle-info"></i>
+                </button>
                 <button class="alo-action-btn legend-btn" data-layer="${safeLayerAttr}" title="Ver simbología y leyenda">
                   <i class="fa-solid fa-palette"></i>
                 </button>
@@ -806,6 +809,16 @@ class ActiveLayersOrder {
       };
     });
 
+    // Botones ver metadatos de la capa
+    const metaBtns = this.panelElem.querySelectorAll(".info-meta-btn");
+    metaBtns.forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const lName = btn.getAttribute("data-layer");
+        this.showMetadataModal(lName);
+      };
+    });
+
     // Botones ver leyenda / simbología
     const legendBtns = this.panelElem.querySelectorAll(".legend-btn");
     legendBtns.forEach((btn) => {
@@ -828,6 +841,55 @@ class ActiveLayersOrder {
 
     // Conectar Drag & Drop nativo únicamente desde el tirador (grip handle)
     this.bindDragAndDrop();
+  }
+
+  /**
+   * Abre el resumen y enlace de metadatos GeoNode para la capa activa indicada.
+   */
+  showMetadataModal(layerName) {
+    const meta = this.getLayerMeta(layerName);
+    let wmsUrl = "";
+    let wmsLayer = layerName;
+
+    const lyr = window.overlayMaps ? window.overlayMaps[layerName] : null;
+    if (lyr && lyr._source && lyr._source._url) {
+      wmsUrl = lyr._source._url;
+      wmsLayer = lyr._name || layerName;
+    } else if (window.gestorMenu && gestorMenu.items) {
+      const normTarget = this._normalizeName(layerName);
+      for (const secKey in gestorMenu.items) {
+        const comp = gestorMenu.items[secKey];
+        if (!comp || !comp.itemsComposite) continue;
+        for (const itemKey in comp.itemsComposite) {
+          const item = comp.itemsComposite[itemKey];
+          if (!item || !item.capa) continue;
+          if (
+            item.nombre === layerName ||
+            item.capa.nombre === layerName ||
+            this._normalizeName(item.capa.nombre) === normTarget
+          ) {
+            wmsUrl = item.capa.host || "";
+            wmsLayer = item.capa.nombre || layerName;
+            break;
+          }
+        }
+        if (wmsUrl) break;
+      }
+    }
+
+    if (typeof window.GeoNodeMetadataService !== "undefined" && wmsUrl) {
+      window.GeoNodeMetadataService.openMetadataModal({
+        wmsUrl,
+        layerName: wmsLayer,
+        title: meta.title || layerName,
+      });
+    } else if (typeof window.GeoNodeMetadataService !== "undefined") {
+      window.GeoNodeMetadataService.openMetadataModal({
+        wmsUrl: "",
+        layerName,
+        title: meta.title || layerName,
+      });
+    }
   }
 
   /**
