@@ -7,7 +7,9 @@
 - **Buscador de capas y localidades:** Filtro rápido por texto dentro del panel de capas y buscador superior de localidades con listado desplegable ordenado.
 
 ### 2. Consulta y Búsqueda de Información
-- **Identificación en mapa:** Consulta de atributos mediante clic directo o utilizando una geometría dibujada como filtro espacial (compatible con capas WMS/WFS, recortes y archivos locales).
+- **Identificación en mapa (Popup inteligente):** Consulta de atributos mediante clic directo o utilizando una geometría dibujada como filtro espacial (compatible con capas WMS/WFS, recortes y archivos locales). Presenta la información en una tarjeta clara con paginador entre capas, decimales formateados, ocultamiento de campos vacíos, copia rápida al portapapeles y modal de **Metadatos** conectado con GeoNode.
+- **Traducción automática de rásters y atributos GeoNode:** Al consultar píxeles de coberturas ráster (cultivos, humedales, clima, etc.), traduce automáticamente los códigos numéricos utilizando la leyenda/SLD del servidor (`GetLegendGraphic` / `GetStyles`) junto con su muestra de color; además recupera desde la API de GeoNode los títulos amigables, orden y visibilidad real de los atributos vectoriales.
+- **Metadatos integrados en el visor:** Botón **`ℹ️ Metadatos`** accesible desde el menú de capas, el panel de **Capas activas** y el popup de consulta para visualizar título, fecha, descripción, responsable y acceder a la ficha completa en GeoNode.
 - **Utilidades — Ficha rápida ("¿Qué hay aquí / en mi lote?"):** Menú desplegable en la barra lateral que concentra herramientas para público general. Permite hacer clic en un punto o dibujar/seleccionar un lote para obtener ubicación administrativa, coordenadas (GMS y Decimal), superficie en hectáreas, resumen de todas las capas activas superpuestas, copia de ficha, enlace compartible y acceso directo a Google Maps (*Cómo llegar*).
 - **Utilidades — Compartir mapa / punto:** Generación de enlace compartible con vista, zoom, capas activas y marcador con nota opcional, copia directa al portapapeles, envío por WhatsApp y código QR local descargable en PNG.
 - **Utilidades — Medir en campo (táctil / GPS):** Herramienta optimizada para celulares y trabajo a campo que calcula hectáreas, m², perímetro y distancias marcando puntos con el dedo o registrando vértices con el GPS del dispositivo.
@@ -31,4 +33,4 @@
 - **Captura rápida y enlace compartible:** Exportación inmediata en imagen PNG y generación dinámica de URL conservando vista, zoom y capas activas.
 
 ### 6. Accesibilidad y Soporte
-- **Interfaz adaptable y ayuda:** Panel de opciones de accesibilidad visual y guía interactiva de uso integrada.
+- **Interfaz adaptable y ayuda:** Panel de opciones de accesibilidad visual, guía interactiva de uso integrada (actualizada con todas las herramientas) e indicador visible de la versión instalada en **Acerca de**.
