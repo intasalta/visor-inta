@@ -92,12 +92,6 @@
         merged.featureinfo_custom_template
       );
 
-      const ownerObj = merged.owner || {};
-      const ownerName =
-        [ownerObj.first_name, ownerObj.last_name].filter(Boolean).join(" ").trim() ||
-        ownerObj.username ||
-        "";
-
       const alternate = merged.alternate || layerName;
       const metadataDetailUrl = `${base}/datasets/${alternate}/metadata_detail`;
 
@@ -106,13 +100,19 @@
         alternate,
         title: merged.title || "",
         subtype: merged.subtype || "",
-        abstract: this._extractPlainAbstract(merged.raw_abstract || merged.abstract || ""),
+        abstract: this._extractPlainText(merged.raw_abstract || merged.abstract || ""),
+        purpose: this._extractPlainText(merged.raw_purpose || merged.purpose || ""),
+        dataQuality: this._extractPlainText(
+          merged.raw_data_quality_statement || merged.data_quality_statement || ""
+        ),
+        supplementalInfo: this._extractPlainText(
+          merged.raw_supplemental_information || merged.supplemental_information || ""
+        ),
         date: merged.date || merged.last_updated || "",
-        ownerName,
-        attribution: merged.attribution || "",
+        attribution: this._extractPlainText(merged.attribution || ""),
         category:
           (merged.category && (merged.category.gn_description || merged.category.identifier)) || "",
-        license: (merged.license && merged.license.name) || "",
+        license: (merged.license && (merged.license.name || merged.license.identifier)) || "",
         detailUrl: merged.detail_url || "",
         metadataDetailUrl,
         attrMap,
@@ -448,6 +448,37 @@
       const dateStr = meta.date ? this._formatDate(meta.date) : "";
       const chips = [typeLabel, meta.category, dateStr].filter(Boolean);
 
+      const sections = [
+        { label: "Resumen / Descripción", text: meta.abstract },
+        { label: "Propósito", text: meta.purpose },
+        { label: "Calidad del dato", text: meta.dataQuality },
+        { label: "Información adicional", text: meta.supplementalInfo },
+      ].filter((s) => Boolean(s.text));
+
+      const sectionsHtml =
+        sections.length > 0
+          ? sections
+              .map(
+                (s) => `
+              <div class="gn-meta-section">
+                <div class="gn-meta-sec-label">${this._escapeHtml(s.label)}</div>
+                <p class="gn-meta-abstract">${this._escapeHtml(s.text)}</p>
+              </div>`
+              )
+              .join("")
+          : `<p class="gn-meta-empty">Esta capa no tiene resumen, propósito ni información adicional cargada en GeoNode. Podés consultar la ficha completa desde el botón inferior.</p>`;
+
+      const extraRows = [
+        meta.attribution
+          ? `<div class="gn-meta-grid-row"><span>Fuente / Atribución</span><strong>${this._escapeHtml(meta.attribution)}</strong></div>`
+          : "",
+        meta.license
+          ? `<div class="gn-meta-grid-row"><span>Licencia</span><strong>${this._escapeHtml(meta.license)}</strong></div>`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
       body.innerHTML = `
         <h4 class="gn-meta-layer-title">${this._escapeHtml(meta.title || displayTitle)}</h4>
         ${
@@ -457,32 +488,8 @@
                 .join("")}</div>`
             : ""
         }
-        ${
-          meta.abstract
-            ? `<div class="gn-meta-section">
-                <div class="gn-meta-sec-label">Resumen / Descripción</div>
-                <p class="gn-meta-abstract">${this._escapeHtml(meta.abstract)}</p>
-              </div>`
-            : `<p class="gn-meta-empty">Esta capa no tiene descripción cargada en GeoNode.</p>`
-        }
-        <div class="gn-meta-grid">
-          ${
-            meta.ownerName
-              ? `<div class="gn-meta-grid-row"><span>Responsable</span><strong>${this._escapeHtml(meta.ownerName)}</strong></div>`
-              : ""
-          }
-          ${
-            meta.attribution
-              ? `<div class="gn-meta-grid-row"><span>Fuente / Atribución</span><strong>${this._escapeHtml(meta.attribution)}</strong></div>`
-              : ""
-          }
-          ${
-            meta.license
-              ? `<div class="gn-meta-grid-row"><span>Licencia</span><strong>${this._escapeHtml(meta.license)}</strong></div>`
-              : ""
-          }
-          <div class="gn-meta-grid-row"><span>Identificador</span><code>${this._escapeHtml(meta.alternate)}</code></div>
-        </div>
+        ${sectionsHtml}
+        ${extraRows ? `<div class="gn-meta-grid">${extraRows}</div>` : ""}
       `;
     }
 
@@ -513,13 +520,33 @@
       return str;
     }
 
-    _extractPlainAbstract(raw) {
+    _extractPlainText(raw) {
       if (!raw) return "";
-      return String(raw)
-        .replace(/<[^>]+>/g, " ")
+      let text = String(raw);
+      if (typeof document !== "undefined" && text.includes("<")) {
+        const div = document.createElement("div");
+        div.innerHTML = text;
+        text = div.textContent || div.innerText || "";
+      } else {
+        text = text.replace(/<[^>]+>/g, " ");
+      }
+      text = text
         .replace(/&nbsp;/gi, " ")
+        .replace(/\u00a0/g, " ")
         .replace(/\s+/g, " ")
         .trim();
+
+      const lower = text.toLowerCase();
+      if (
+        !text ||
+        lower === "no information provided" ||
+        lower === "none" ||
+        lower === "null" ||
+        lower === "sin información"
+      ) {
+        return "";
+      }
+      return text;
     }
 
     _formatDate(isoStr) {
