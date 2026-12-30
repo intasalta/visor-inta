@@ -164,7 +164,7 @@ class AboutUs {
         '<div style="padding: 20px; text-align: center; color: #64748b;">Cargando funcionalidades...</div>';
     }
 
-    fetch("src/docs/features.md?v=20261229h")
+    fetch("src/docs/features.md?v=20261230b")
       .then((response) => {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.text();
@@ -203,8 +203,23 @@ class AboutUs {
     innerReadmeText.style.lineHeight = "1.6";
     innerReadmeText.style.textAlign = "justify";
 
+    const initialVersion =
+      typeof IDGEO_VERSION !== "undefined" ? IDGEO_VERSION : "v2.0.0 (30/12/2026)";
+    const baseVersion =
+      typeof IDGEO_BASE_VERSION !== "undefined" ? IDGEO_BASE_VERSION : "Base Argenmap v1.27.2";
+
     innerReadmeText.innerHTML = `
       <h3 style="margin-top: 0; color: var(--primary-color, #157DB9); text-align: center; font-weight: bold;">INTA Digital GEO (ID GEO)</h3>
+      <div class="about-version-row">
+        <span class="about-version-badge" title="Versión actual de INTA Digital GEO">
+          <i class="fa-solid fa-code-branch"></i>
+          <span>ID GEO <strong id="about-version-text">${initialVersion}</strong></span>
+        </span>
+        <span class="about-base-badge" title="Plataforma base tecnológica">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>${baseVersion}</span>
+        </span>
+      </div>
       <p style="margin-top: 15px; font-size: 14px; color: #333;">
         <strong>ID GEO</strong> es el visor geoespacial oficial del <strong>Instituto Nacional de Tecnología Agropecuaria (INTA)</strong>, desarrollado para centralizar, explorar y consultar la información geográfica producida por los distintos nodos y estaciones experimentales del INTA distribuidos en todo el territorio nacional.
       </p>
@@ -228,6 +243,17 @@ class AboutUs {
         this.goTo("https://github.com/intasalta/visor-inta");
       });
     }
+
+    fetch("src/docs/version?v=20261230b")
+      .then((response) => (response.ok ? response.text() : ""))
+      .then((ver) => {
+        const cleanVer = (ver || "").trim();
+        const el = document.getElementById("about-version-text");
+        if (el && cleanVer) {
+          el.textContent = cleanVer;
+        }
+      })
+      .catch(() => {});
   }
 
   /**
@@ -317,7 +343,7 @@ class AboutUs {
    * Verifica si hay funciones nuevas y muestra el dot solo la primera vez que hay un cambio.
    */
   check() {
-    fetch("src/docs/features.md?v=20261229h")
+    fetch("src/docs/features.md?v=20261230b")
       .then((response) => (response.ok ? response.text() : ""))
       .then((markdown) => {
         if (!markdown) return;

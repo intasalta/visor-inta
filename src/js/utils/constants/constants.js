@@ -44,6 +44,9 @@ const STRINGS = {
   about: "Acerca de ID GEO",
 };
 
+const IDGEO_VERSION = "v2.0.0 (30/12/2026)";
+const IDGEO_BASE_VERSION = "Base Argenmap v1.27.2";
+
 //Default Services Values
 const DEFAULT_WMTS_MAX_ZOOM_LEVEL = 21;
 
