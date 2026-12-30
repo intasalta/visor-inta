@@ -83,34 +83,14 @@ function isVectorInGeoNode(capa, callback) {
 
 // ========= Helper para URL de metadatos GeoNode =========
 function buildGeoNodeMetadataUrl(capa) {
+  if (!capa || !capa.host || !capa.nombre) return null;
+  if (typeof window.GeoNodeMetadataService !== "undefined") {
+    return window.GeoNodeMetadataService.buildMetadataDetailUrl(capa.host, capa.nombre) || null;
+  }
   const base = capa.host
-    .replace(/\/geoserver\/wms.*$/i, "")
+    .replace(/\/geoserver\/.*$/i, "")
     .replace(/\/geoserver.*$/i, "");
-
-  const layerName = capa.nombre; // ej: geonode:desmontenoa2024 o geonode:mnc_ver25_xxx
-  const parts = layerName.split(":");
-
-  if (parts.length !== 2) {
-    return null;
-  }
-
-  const workspace = parts[0];
-  const name = parts[1];
-
-  // ✅ heurística fiable en GeoNode INTA:
-  // - rasters → nombre largo / hash
-  // - vectores → nombres normalizados
-  const isRaster =
-    capa.servicio === "wms" &&
-    (name.length > 40 || capa.tipo === "raster");
-
-  if (isRaster) {
-    // Raster
-    return `${base}/datasets/${name}:${workspace}:${name}/metadata_detail`;
-  } else {
-    // Vector
-    return `${base}/datasets/geonode_data:${workspace}:${name}/metadata_detail`;
-  }
+  return `${base}/datasets/${capa.nombre}/metadata_detail`;
 }
 
 function checkGeoNodeLayerType(capa, callback) {
@@ -741,6 +721,14 @@ class ImpresorItemHTML extends Impresor {
       e.stopPropagation();
 
       const capaRef = item.capa || item.layer || item;
+      if (typeof window.GeoNodeMetadataService !== "undefined" && capaRef && capaRef.host && capaRef.nombre) {
+        window.GeoNodeMetadataService.openMetadataModal({
+          wmsUrl: capaRef.host,
+          layerName: capaRef.nombre,
+          title: capaRef.titulo || item.titulo || capaRef.nombre,
+        });
+        return;
+      }
       const url = buildGeoNodeMetadataUrl(capaRef);
       if (url) window.open(url, "_blank");
     };
@@ -787,9 +775,7 @@ class ImpresorItemHTML extends Impresor {
 
     btn_zoom.appendChild(btn_zoom_icon);
     btn_options.appendChild(btn_zoom);
-    //btn_options.appendChild(btn_info);
-
-    //btn_options.appendChild(btn_info_icon);
+    btn_options.appendChild(btn_info);
 
     btn_opacity.appendChild(btn_opacity_icon);
     btn_opacity.appendChild(input_opacity);
@@ -4674,20 +4660,17 @@ class Menu_UI {
     btn_info.onclick = function (e) {
       e.stopPropagation();
 
-      checkGeoNodeLayerType(capa, (type, vectorUrl) => {
-        if (type === "vector") {
-          window.open(vectorUrl, "_blank");
-        } else {
-          const base = capa.host
-            .replace(/\/geoserver\/wms.*$/i, "")
-            .replace(/\/geoserver.*$/i, "");
-          const name = capa.nombre.split(":")[1];
-          window.open(
-            `${base}/datasets/${name}:geonode:${name}/metadata_detail`,
-            "_blank"
-          );
-        }
-      });
+      if (typeof window.GeoNodeMetadataService !== "undefined" && capa && capa.host && capa.nombre) {
+        window.GeoNodeMetadataService.openMetadataModal({
+          wmsUrl: capa.host,
+          layerName: capa.nombre,
+          title: title || capa.titulo || capa.nombre,
+        });
+        return;
+      }
+
+      const url = buildGeoNodeMetadataUrl(capa);
+      if (url) window.open(url, "_blank");
     };
 
 
