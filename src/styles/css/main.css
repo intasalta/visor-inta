@@ -1412,7 +1412,7 @@ a.leaflet-control-zoomhome-in, a.leaflet-control-zoomhome-out {
 
 .gn-meta-dialog {
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   max-height: 85vh;
   background: #ffffff;
   border-radius: 10px;
