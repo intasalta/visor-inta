@@ -6,7 +6,8 @@
     <a href="https://github.com/intasalta/visor-inta" target="_blank" rel="noopener noreferrer">
       <img src="https://img.shields.io/badge/GitHub-intasalta%2Fvisor--inta-157DB9?style=flat&logo=github" alt="Repositorio GitHub" />
     </a>
-    <img src="https://img.shields.io/badge/Plataforma-Argenmap%20v1.27.2-0284c7?style=flat" alt="Argenmap" />
+    <img src="https://img.shields.io/badge/ID%20GEO-v2.0.0%20(30%2F12%2F2026)-157DB9?style=flat" alt="Versión ID GEO" />
+    <img src="https://img.shields.io/badge/Base-Argenmap%20v1.27.2-0284c7?style=flat" alt="Argenmap" />
     <img src="https://img.shields.io/badge/OGC-WMS%20%7C%20WFS%20%7C%20WCS-33b560?style=flat" alt="OGC" />
     <img src="https://img.shields.io/badge/Seguridad-Auditor%C3%ADa%20Aprobada-success?style=flat&logo=shield" alt="Seguridad" />
   </p>
@@ -113,7 +114,7 @@ El visor integra capas de recursos naturales, suelos, cobertura y uso del suelo,
 ### 9. 🏛️ Identidad Institucional, "Acerca" y "Funciones"
 * **Branding institucional**: Incorporación del logotipo oficial de **INTA Digital GEO** en el encabezado y ventanas modales.
 * **Separación clara en el modal institucional (`src/js/components/about/`)**:
-  * **Acerca**: Presenta la descripción institucional de **ID GEO**, el marco tecnológico basado en Argenmap / IGN y el acceso al repositorio oficial.
+  * **Acerca**: Presenta la descripción institucional de **ID GEO**, el badge de versión propia (`v2.0.0 (30/12/2026)` leída desde `src/docs/version`, con respaldo `IDGEO_VERSION`) junto a la etiqueta `Base Argenmap v1.27.2` y el acceso al repositorio oficial.
   * **Funciones**: Carga dinámicamente desde `src/docs/features.md` el detalle organizado de todas las herramientas, geoprocesos y mejoras del visor.
 * **Repositorio oficial**: Enlace directo y actualizado al repositorio de código fuente en GitHub:
   🔗 [https://github.com/intasalta/visor-inta](https://github.com/intasalta/visor-inta)
@@ -149,6 +150,14 @@ El visor integra capas de recursos naturales, suelos, cobertura y uso del suelo,
 
 ### 13. 📚 Documentación Técnica Bilingüe (`src/docs/`)
 * Documentación completa en español e inglés (`src/docs/configuration.md`, `src/docs/en/configuration.md`, `src/docs/README.md`, `src/docs/en/README.md`, `src/docs/version`), catálogo de funciones (`features.md`, `en/features.md`) y ejemplos listos para usar de `data.json` en `src/docs/ejemplos_data_json/`.
+
+---
+
+### 14. 🎨 Traducción Automática de Rásters, Popup Inteligente y Metadatos GeoNode
+* **Resolución automática de códigos ráster (`rasterLegendResolver.js`)**: Al consultar capas ráster WMS (campañas de cultivos, humedales, precipitaciones, temperaturas, etc.) mediante **Consultar Datos** o **Ficha rápida**, interpreta el píxel consultado contra el estilo del servidor (`GetLegendGraphic` JSON con respaldo `GetStyles` SLD XML) soportando valores discretos, intervalos OGC (`intervals`) y rampas continuas (`ramp`), mostrando etiqueta legible, muestra de color y código original sin requerir configuración manual por capa.
+* **Nombres reales de atributos y metadatos desde GeoNode (`geonodeMetadataService.js`)**: Consulta y cachea la API pública v2 de GeoNode (`/api/v2/datasets/`) para recuperar `attribute_label`, orden (`display_order`) y visibilidad (`visible`) aunque no impacten en GeoServer.
+* **Popup renovado en tarjeta (`main.css`, `consultData.js`, `map.js`)**: Cabecera institucional, grilla de 2 columnas con filas alternadas, ocultamiento de campos vacíos/técnicos internos, redondeo automático de decimales largos, paginador entre capas (`Anterior | 1 / N | Siguiente`), botón **Copiar** y enlace **`ℹ️ Metadatos`**.
+* **Modal resumen de metadatos**: Disponible desde el **Menú de Capas** (`entities.js`), **Capas Activas** (`activeLayersOrder.js`) y el **Popup de consulta**, mostrando resumen, fecha, tipo, responsable, atribución y enlace directo a la ficha completa (`metadata_detail`) en GeoNode.
 
 ---
 
@@ -215,7 +224,7 @@ con_seguridad/
         ├── entities.js                 # Modelo de capas (libre de eval)
         ├── map/                        # Lógica cartográfica Leaflet
         ├── plugins/                    # Plugins espaciales y de formato
-        ├── utils/                      # Utilidades y funciones analíticas
+        ├── utils/                      # Utilidades, constantes y resolvers (rasterLegendResolver, geonodeMetadataService)
         └── components/
             ├── activeLayersOrder/      # TOC, panes z-index y Drag & Drop
             ├── layerSwipe/             # Cortina deslizante comparativa (Swipe)
